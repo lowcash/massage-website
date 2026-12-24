@@ -77,7 +77,6 @@ export function pragueStartOfDay(date: Date = new Date()): Date {
 
 /**
  * Interpret `yyyy-MM-dd` + `HH:mm` as Europe/Prague wall time and return the UTC Date.
- * Same offset-trick behaviour as the previous admin helper.
  */
 export function combinePragueDateTime(dateStr: string, timeStr: string): Date | null {
   if (!dateStr || !timeStr) return null
@@ -85,10 +84,14 @@ export function combinePragueDateTime(dateStr: string, timeStr: string): Date | 
   const [year, month, day] = dateStr.split('-').map(Number)
   if ([hours, minutes, year, month, day].some((n) => Number.isNaN(n))) return null
 
-  const localAsIf = new Date(year, month - 1, day, hours, minutes)
-  const asPragueWall = new Date(localAsIf.toLocaleString('en-US', { timeZone: PRAGUE_TZ }))
-  const offset = localAsIf.getTime() - asPragueWall.getTime()
-  return new Date(localAsIf.getTime() + offset)
+  // Offsets come from Intl on UTC instants, so the host time zone never matters.
+  const wallAsUtc = Date.UTC(year, month - 1, day, hours, minutes)
+  const offsetAt = (instant: number) => {
+    const p = readParts(new Date(instant))
+    return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - instant
+  }
+  const first = wallAsUtc - offsetAt(wallAsUtc)
+  return new Date(wallAsUtc - offsetAt(first))
 }
 
 interface CalendarDisplaySlot {
