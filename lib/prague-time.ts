@@ -55,24 +55,12 @@ export function pragueFormatDateTime(date: Date): string {
   return `${String(day).padStart(2, '0')}.${String(month).padStart(2, '0')}.${year} ${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
 }
 
-/** Prague calendar date as d.M. (no leading zeros), matching the booking UI. */
-function pragueDisplayDate(date: Date): string {
-  const { month, day } = readParts(date)
-  return `${day}.${month}.`
-}
-
 /** Monday=0 … Sunday=6 for the Prague calendar day. */
 export function pragueWeekdayIndexMon0(date: Date): number {
   const { year, month, day } = readParts(date)
   // Noon UTC on that civil date avoids DST edge ambiguity for weekday lookup.
   const weekday = new Date(Date.UTC(year, month - 1, day, 12)).getUTCDay()
   return weekday === 0 ? 6 : weekday - 1
-}
-
-/** Start of the Prague civil day containing `date`, as a UTC instant. */
-export function pragueStartOfDay(date: Date = new Date()): Date {
-  const { year, month, day } = readParts(date)
-  return combinePragueDateTime(`${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`, '00:00')!
 }
 
 /**
@@ -92,95 +80,4 @@ export function combinePragueDateTime(dateStr: string, timeStr: string): Date | 
   }
   const first = wallAsUtc - offsetAt(wallAsUtc)
   return new Date(wallAsUtc - offsetAt(first))
-}
-
-interface CalendarDisplaySlot {
-  time: string
-  available: boolean
-}
-
-export interface CalendarDisplayDay {
-  day: string
-  date: string
-  slots: CalendarDisplaySlot[]
-  isToday: boolean
-}
-
-export interface MapSlotsInput {
-  date: Date
-  reserved: boolean
-}
-
-/**
- * Pure transform used by the public booking calendar.
- * Groups slots by Prague day, drops past days, sorts times.
- */
-export function mapApiDataToDisplay(
-  apiData: MapSlotsInput[] | { data: MapSlotsInput[] } | unknown,
-  dayNames: readonly string[],
-  now: Date = new Date(),
-): CalendarDisplayDay[] {
-  if (!apiData) {
-    return []
-  }
-
-  let slots: MapSlotsInput[]
-  if (
-    typeof apiData === 'object' &&
-    apiData !== null &&
-    'data' in apiData &&
-    Array.isArray((apiData as { data: MapSlotsInput[] }).data)
-  ) {
-    slots = (apiData as { data: MapSlotsInput[] }).data
-  } else if (Array.isArray(apiData)) {
-    slots = apiData
-  } else {
-    return []
-  }
-
-  if (slots.length === 0) {
-    return []
-  }
-
-  const todayKey = pragueDayKey(now)
-  const slotsByDay = new Map<string, MapSlotsInput[]>()
-
-  for (const slot of slots) {
-    const slotDate = slot.date instanceof Date ? slot.date : new Date(slot.date)
-    if (Number.isNaN(slotDate.getTime())) continue
-    const dayKey = pragueDayKey(slotDate)
-    if (!slotsByDay.has(dayKey)) {
-      slotsByDay.set(dayKey, [])
-    }
-    slotsByDay.get(dayKey)!.push({ ...slot, date: slotDate })
-  }
-
-  return Array.from(slotsByDay.entries())
-    .sort((a, b) => a[0].localeCompare(b[0]))
-    .filter(([dayKey]) => dayKey >= todayKey)
-    .map(([dayKey, daySlots]) => {
-      const first = daySlots[0].date
-      const dayName = dayNames[pragueWeekdayIndexMon0(first)]
-      const dateStr = pragueDisplayDate(first)
-      const isToday = dayKey === todayKey
-
-      const dayDisplaySlots = daySlots
-        .map((slot) => ({
-          time: pragueTimeInput(slot.date),
-          available: !slot.reserved,
-        }))
-        .sort((a, b) => {
-          const [aHours, aMinutes] = a.time.split(':').map(Number)
-          const [bHours, bMinutes] = b.time.split(':').map(Number)
-          if (aHours !== bHours) return aHours - bHours
-          return aMinutes - bMinutes
-        })
-
-      return {
-        day: dayName,
-        date: dateStr,
-        slots: dayDisplaySlots,
-        isToday,
-      }
-    })
 }
