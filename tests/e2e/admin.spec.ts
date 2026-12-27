@@ -1,7 +1,6 @@
 /**
- * Admin calendar tests. They WRITE to Redis, so they only run when E2E_ADMIN=1 and E2E_REDIS_URL points
- * at a local throwaway instance (the guard below refuses anything else). The preview server must be
- * started against the same Redis and with AUTH_USERNAME/AUTH_PASSWORD matching E2E_ADMIN_USER/PASSWORD.
+ * Admin calendar tests. They WRITE to Redis: playwright.config.ts provides a local throwaway instance, starts the
+ * site against it and refuses any other. They run in the desktop project only, including the one phone layout test.
  */
 import { type Page, expect, test } from '@playwright/test'
 import { SignJWT } from 'jose'
@@ -10,20 +9,10 @@ import { createClient } from 'redis'
 const REDIS_URL = process.env.E2E_REDIS_URL ?? ''
 const ADMIN_USER = process.env.E2E_ADMIN_USER ?? ''
 const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD ?? ''
-const IS_LOCAL_REDIS = /^redis:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(REDIS_URL)
 
 const CALENDAR_KEY = 'calendar'
 const BACKUP_LATEST_KEY = 'calendar:backup:latest'
-// The projects run in parallel workers but share one Redis, so only one of them may run this file at a time.
-// The key must stay outside the patterns resetRedis() deletes.
-const LOCK_KEY = 'e2e:admin-lock'
-const LOCK_TTL_SECONDS = 300
-
 test.describe.configure({ mode: 'serial' })
-test.skip(
-  process.env.E2E_ADMIN !== '1' || !IS_LOCAL_REDIS || !ADMIN_USER || !ADMIN_PASSWORD,
-  'admin tests need E2E_ADMIN=1, a local E2E_REDIS_URL and E2E_ADMIN_USER/E2E_ADMIN_PASSWORD',
-)
 test.use({ httpCredentials: { username: ADMIN_USER, password: ADMIN_PASSWORD } })
 
 type StoredSlot = { date: string; reserved: boolean }
@@ -102,14 +91,7 @@ async function pickDay(page: Page, inputDate: string) {
 let originalCalendar: string | null = null
 
 test.beforeAll(async () => {
-  test.setTimeout(LOCK_TTL_SECONDS * 1000)
   await redis.connect()
-  await expect
-    .poll(() => redis.set(LOCK_KEY, '1', { NX: true, EX: LOCK_TTL_SECONDS }), {
-      timeout: LOCK_TTL_SECONDS * 1000,
-      intervals: [500],
-    })
-    .toBe('OK')
   originalCalendar = await redis.get(CALENDAR_KEY)
 })
 
@@ -122,7 +104,6 @@ test.afterAll(async () => {
   if (originalCalendar !== null) {
     await redis.set(CALENDAR_KEY, originalCalendar)
   }
-  await redis.del(LOCK_KEY)
   await redis.quit()
 })
 
@@ -412,4 +393,16 @@ test('opening /admin with credentials in the URL ends on a clean URL where savin
   await page.getByRole('switch', { name: 'Rezervováno 10:00' }).click()
   await expect.poll(async () => (await readCalendar()).filter((slot) => slot.reserved).length).toBe(2)
   await context.close()
+})
+
+test.describe('admin on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+
+  test('a time can be reserved by touch without horizontal scrolling', async ({ page }) => {
+    await openAdmin(page)
+
+    await page.getByRole('switch', { name: 'Rezervováno 10:00' }).tap()
+    await expect.poll(async () => (await readCalendar()).filter((slot) => slot.reserved).length).toBe(2)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+  })
 })

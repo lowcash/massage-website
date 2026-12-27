@@ -76,8 +76,9 @@ For the full script list, see `package.json`.
 ## Testing
 
 Four Playwright projects: `desktop-chrome`, `mobile-safari`, `mobile-chrome` and `demo-chrome`.
-Tests run against a production build on port 3100 (needs a Redis with calendar data, e.g. the one from
-`pnpm run dev:local` on port 6390). `demo-chrome` runs only `tests/e2e/demo-*.spec.ts` against a second build with
+Tests run against a production build on port 3100. The config starts its own throwaway `redis-server` on port
+6397 with local test credentials, so the admin tests (`admin.spec.ts`, desktop project) always run; CI passes its
+service container as `E2E_REDIS_URL`. `demo-chrome` runs only `tests/e2e/demo-*.spec.ts` against a second build with
 `DEMO_CALENDAR=1` on port 3140 (own `.next-demo` folder, Redis URL deliberately dead). Unit tests (`pnpm test`)
 cover the Prague time helpers, booking days and the demo-mode gate.
 

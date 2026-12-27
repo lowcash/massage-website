@@ -62,7 +62,7 @@ jobs:
           REDIS_URL: redis://127.0.0.1:6379
 
       - name: Run E2E tests
-        run: pnpm run test:e2e --project=desktop-chrome --project=mobile-chrome --project=mobile-safari
+        run: pnpm run test:e2e --project=desktop-chrome --project=mobile-chrome --project=mobile-safari --project=demo-chrome
         env:
           E2E_ADMIN: '1'
           E2E_REDIS_URL: redis://127.0.0.1:6379

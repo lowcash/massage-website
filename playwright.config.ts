@@ -1,5 +1,16 @@
 import { defineConfig, devices } from '@playwright/test'
 
+// The admin tests write to Redis, so the suite brings its own throwaway one. Only an explicit local E2E_REDIS_URL
+// (CI's service container) replaces it; REDIS_URL and AUTH_* from the shell or .env.local are never used.
+const ownRedis = !process.env.E2E_REDIS_URL
+const E2E_REDIS_PORT = 6397
+const redisUrl = (process.env.E2E_REDIS_URL ||= `redis://127.0.0.1:${E2E_REDIS_PORT}`)
+if (!/^redis:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(redisUrl)) {
+  throw new Error('E2E_REDIS_URL must point at a local throwaway Redis')
+}
+const adminUser = (process.env.E2E_ADMIN_USER ||= 'admin')
+const adminPassword = (process.env.E2E_ADMIN_PASSWORD ||= 'local-e2e-password')
+
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: false,
@@ -10,19 +21,30 @@ export default defineConfig({
     trace: 'on-first-retry',
   },
   webServer: [
+    // Servers start in order: Redis has to be up before the site is built against it.
+    ...(ownRedis
+      ? [
+          {
+            command: `redis-server --bind 127.0.0.1 --port ${E2E_REDIS_PORT} --save '' --appendonly no`,
+            port: E2E_REDIS_PORT,
+            reuseExistingServer: false,
+          },
+        ]
+      : []),
     {
       command: 'pnpm run build && pnpm run preview:e2e',
       url: 'http://127.0.0.1:3100',
-      reuseExistingServer: !process.env.CI,
+      // Never reuse: a server started by hand could be connected to another Redis.
+      reuseExistingServer: false,
       stdout: 'ignore',
       stderr: 'pipe',
       timeout: 240000,
       env: {
         SITE_ENV: 'production',
-        REDIS_URL: process.env.REDIS_URL ?? process.env.E2E_REDIS_URL ?? '',
-        AUTH_USERNAME: process.env.AUTH_USERNAME ?? process.env.E2E_ADMIN_USER ?? '',
-        AUTH_PASSWORD: process.env.AUTH_PASSWORD ?? process.env.E2E_ADMIN_PASSWORD ?? '',
-        JWT_SECRET: process.env.JWT_SECRET ?? '',
+        REDIS_URL: redisUrl,
+        AUTH_USERNAME: adminUser,
+        AUTH_PASSWORD: adminPassword,
+        JWT_SECRET: process.env.JWT_SECRET || 'local-e2e-jwt-secret-at-least-32-characters',
       },
     },
     {
@@ -54,12 +76,12 @@ export default defineConfig({
     {
       name: 'mobile-safari',
       use: { ...devices['iPhone 14'] },
-      testIgnore: ['**/*.desktop.spec.ts', '**/demo-*.spec.ts'],
+      testIgnore: ['**/*.desktop.spec.ts', '**/demo-*.spec.ts', '**/admin.spec.ts'],
     },
     {
       name: 'mobile-chrome',
       use: { ...devices['Pixel 7'] },
-      testIgnore: ['**/*.desktop.spec.ts', '**/demo-*.spec.ts'],
+      testIgnore: ['**/*.desktop.spec.ts', '**/demo-*.spec.ts', '**/admin.spec.ts'],
     },
     {
       name: 'demo-chrome',
