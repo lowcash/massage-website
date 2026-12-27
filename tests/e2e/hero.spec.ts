@@ -16,6 +16,9 @@ test.describe('Hero (redesign)', () => {
     await expect(cue).toBeVisible()
     await page.evaluate(() => window.scrollTo(0, 300))
     await expect(cue).toHaveCount(0)
+
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await expect(cue).toBeVisible()
   })
 
   test('the first screen fits without covering the scroll cue', async ({ page }) => {

@@ -5,6 +5,11 @@ import type { LocalBusiness, Offer, WithContext } from 'schema-dts'
 import { APP_MANIFEST, BUSINESS, OPEN_GRAPH_IMAGE, PRACTITIONER, SITE_IDENTITY } from '@/lib/config/site-config'
 import { siteContent } from '@/lib/content'
 
+// Imported, not served from public/: the file name carries a content hash, so a new icon is a new URL.
+import icon192 from '@/src/assets/icons/icon-192.png'
+import icon512Maskable from '@/src/assets/icons/icon-512-maskable.png'
+import icon512 from '@/src/assets/icons/icon-512.png'
+
 const SERVICE_CATALOG_ITEMS: Offer[] = siteContent.services.items.map((service) => ({
   '@type': 'Offer',
   itemOffered: {
@@ -139,11 +144,8 @@ export const MANIFEST_METADATA: MetadataRoute.Manifest = {
   theme_color: SITE_IDENTITY.themeColor,
   lang: SITE_IDENTITY.language,
   icons: [
-    {
-      src: '/icon.svg',
-      sizes: 'any',
-      type: 'image/svg+xml',
-      purpose: 'any',
-    },
+    { src: icon192.src, sizes: '192x192', type: 'image/png', purpose: 'any' },
+    { src: icon512.src, sizes: '512x512', type: 'image/png', purpose: 'any' },
+    { src: icon512Maskable.src, sizes: '512x512', type: 'image/png', purpose: 'maskable' },
   ],
 }

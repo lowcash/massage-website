@@ -32,6 +32,22 @@ test.describe('SEO outputs', () => {
     expect(sitemapBody).not.toContain('changefreq')
   })
 
+  test('a release reaches returning visitors: HTML revalidates and assets have versioned URLs', async ({ request }) => {
+    const page = await request.get('/')
+    // No browser freshness lifetime for the document (s-maxage concerns the CDN only).
+    expect(page.headers()['cache-control']).not.toMatch(/(^|[ ,])max-age=[1-9]/)
+
+    const html = await page.text()
+    for (const icon of ['favicon.ico', 'icon.svg', 'apple-icon.png']) expect(html).toContain(`/${icon}?`)
+
+    const manifest = await (await request.get('/manifest.webmanifest')).json()
+    expect(manifest.icons.map((icon: { purpose: string }) => icon.purpose)).toContain('maskable')
+    for (const icon of manifest.icons) {
+      expect(icon.src).toMatch(/^\/_next\/static\/media\//)
+      expect((await request.get(icon.src)).ok()).toBe(true)
+    }
+  })
+
   test('manifest, Seznam verification and generated og image routes are served', async ({ request }) => {
     const manifestResponse = await request.get('/manifest.webmanifest')
     expect(manifestResponse.ok()).toBe(true)
