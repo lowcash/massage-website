@@ -41,6 +41,16 @@ const SOURCES = [
 
 const photos = SOURCES.map((source, index) => ({ ...source, ...copy.images[index] }))
 
+const ratio = ({ src }: (typeof photos)[number]) => src.width / src.height
+
+/** Large enough for the widest and the tallest photograph, never beyond their pixels. */
+const STAGE = {
+  '--w': `${Math.max(...photos.map((item) => item.src.width))}px`,
+  '--h': `${Math.max(...photos.map((item) => item.src.height))}px`,
+  '--r-min': Math.min(...photos.map(ratio)),
+  '--r-max': Math.max(...photos.map(ratio)),
+} as CSSProperties
+
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** The page behind stays put; the padding makes up for a classic scrollbar that disappears. */
@@ -181,25 +191,24 @@ export default function StudioGallery() {
         onClick={(event) => {
           // A click on the dimmed area beside the picture closes; the click that ends a swipe does not.
           const target = event.target as Element
-          if (!wasSwipe.current && (target === event.currentTarget || target.tagName === 'FIGURE')) close()
+          const beside = target === event.currentTarget || target.matches('figure, .lb-frame')
+          if (!wasSwipe.current && beside) close()
           wasSwipe.current = false
         }}
       >
         <figure>
-          {/* The frame takes its size from the known dimensions, so nothing moves when the picture arrives. */}
-          <div
-            className='lb-frame'
-            style={
-              photo
-                ? ({ '--w': `${photo.src.width}px`, '--r': photo.src.width / photo.src.height } as CSSProperties)
-                : undefined
-            }
-          >
+          {/* One stage for all photographs, from their known dimensions: the controls never move. */}
+          <div className='lb-frame' style={STAGE}>
             {photo ? (
               <div
                 key={photo.id}
                 className={`lb-stage ${result ?? 'loading'}`}
-                style={result ? undefined : { backgroundImage: `url(${photo.src.blurDataURL})` }}
+                style={
+                  {
+                    '--r': ratio(photo),
+                    backgroundImage: result ? undefined : `url(${photo.src.blurDataURL})`,
+                  } as CSSProperties
+                }
               >
                 <Image
                   src={photo.src}

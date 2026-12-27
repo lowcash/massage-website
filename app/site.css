@@ -1019,15 +1019,24 @@ section[id]:not(#hero),
   max-width: 100%;
 }
 
-/* --w and --r are the photo's own width and ratio: it is never blown up past its pixels. */
+/*
+ * The stage is one size for all photographs (--w/--h: largest pixels, --r-min/--r-max: tallest and widest ratio);
+ * each photograph (--r) is fitted and centred inside it.
+ */
 .lb-frame {
-  width: min(var(--w), 100vw - 2 * (48px + 16px + 16px), (100dvh - 176px) * var(--r));
-  aspect-ratio: var(--r);
+  --room-w: min(var(--w), 100vw - 2 * (48px + 16px + 16px));
+  --room-h: min(var(--h), 100dvh - 176px);
+  display: grid;
+  place-items: center;
+  width: min(var(--room-w), var(--room-h) * var(--r-max));
+  height: min(var(--room-h), var(--room-w) / var(--r-min));
+  container-type: size;
 }
 
 .lb-stage {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  width: min(100cqw, 100cqh * var(--r));
+  aspect-ratio: var(--r);
   background-size: cover;
   transform: scale(0.96);
   transition: transform 0.28s var(--ease);
@@ -1164,7 +1173,8 @@ section[id]:not(#hero),
   }
 
   .lb-frame {
-    width: min(var(--w), 100vw - 32px, (100dvh - 262px) * var(--r));
+    --room-w: min(var(--w), 100vw - 32px);
+    --room-h: min(var(--h), 100dvh - 262px);
   }
 
   .lb .prev,

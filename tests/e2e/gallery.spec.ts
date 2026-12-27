@@ -40,18 +40,18 @@ test.describe('Studio photographs', () => {
     await expect.poll(() => page.evaluate(() => document.documentElement.style.overflow)).toBe('')
   })
 
-  test('the controls hug the photograph and stay on screen', async ({ page }) => {
+  test('the controls hug the stage and stay on screen', async ({ page }) => {
     await triggers(page).first().click()
     const dialog = dialogOf(page)
     await expect(dialog).toHaveClass(/\bon\b/)
     await page.waitForTimeout(500)
-    const photo = (await dialog.locator('img').boundingBox())!
+    const stage = (await dialog.locator('.lb-frame').boundingBox())!
     const viewport = page.viewportSize()!
 
     for (const name of ['Zavřít', 'Předchozí fotografie', 'Další fotografie']) {
       const box = (await dialog.getByRole('button', { name }).boundingBox())!
-      const dx = Math.max(photo.x - (box.x + box.width), box.x - (photo.x + photo.width), 0)
-      const dy = Math.max(photo.y - (box.y + box.height), box.y - (photo.y + photo.height), 0)
+      const dx = Math.max(stage.x - (box.x + box.width), box.x - (stage.x + stage.width), 0)
+      const dy = Math.max(stage.y - (box.y + box.height), box.y - (stage.y + stage.height), 0)
       expect(Math.max(dx, dy), name).toBeLessThanOrEqual(20)
       expect(box.x).toBeGreaterThanOrEqual(0)
       expect(box.y).toBeGreaterThanOrEqual(0)
@@ -108,6 +108,34 @@ for (const [label, viewport] of [
       await page.waitForTimeout(500)
 
       expect(await controlBoxes(page)).toEqual(before)
+    })
+
+    test('the controls keep their place from one photograph to the next', async ({ page }) => {
+      await triggers(page).first().click()
+      const dialog = dialogOf(page)
+      await expect(dialog).toHaveClass(/\bon\b/)
+      const places: unknown[] = []
+
+      for (const counter of ['1 / 3', '2 / 3', '3 / 3']) {
+        await expect(dialog).toContainText(counter)
+        await expect(dialog.locator('.ready')).toBeVisible()
+        await page.waitForTimeout(400)
+        const photo = (await dialog.locator('img').boundingBox())!
+        const boxes = await controlBoxes(page)
+        for (const box of boxes) {
+          const apart =
+            box!.x + box!.width <= photo.x ||
+            box!.x >= photo.x + photo.width ||
+            box!.y + box!.height <= photo.y ||
+            box!.y >= photo.y + photo.height
+          expect(apart, `control over photograph ${counter}`).toBe(true)
+        }
+        places.push(boxes)
+        await dialog.getByRole('button', { name: 'Další fotografie' }).click()
+      }
+
+      expect(places[1]).toEqual(places[0])
+      expect(places[2]).toEqual(places[0])
     })
 
     test('a photograph that fails to load says so and keeps the controls usable', async ({ page }) => {

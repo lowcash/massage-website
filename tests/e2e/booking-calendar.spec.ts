@@ -66,7 +66,8 @@ test.describe('Booking calendar', () => {
     expect(plain(await picker.textContent())).toBe('Spinální masáž')
 
     await picker.click()
-    await page.locator('#booking-heading').click()
+    // The page gutter: the open list can cover nearby content such as the heading, depending on the scroll position.
+    await page.mouse.click(8, 300)
     await expect(picker).toHaveAttribute('aria-expanded', 'false')
   })
 
