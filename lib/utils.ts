@@ -1,3 +1,5 @@
+import type { MouseEvent } from 'react'
+
 import { type ClassValue, clsx } from 'clsx'
 import { twMerge } from 'tailwind-merge'
 
@@ -16,3 +18,15 @@ export { applyCzechNbsp, scrollToSection }
 
 export const timeToInput = pragueTimeInput
 export const formatDateTime = pragueFormatDateTime
+
+/** False for clicks the browser should handle itself: open in a new tab or window, download, already handled. */
+export function isPlainClick(event: MouseEvent) {
+  return !(
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey
+  )
+}

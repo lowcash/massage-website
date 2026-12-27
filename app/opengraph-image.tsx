@@ -18,8 +18,8 @@ export default function OpenGraphImage() {
           height: '100%',
           display: 'flex',
           position: 'relative',
-          background: 'linear-gradient(140deg, #f6edeb 0%, #efe1dc 45%, #e7d3cb 100%)',
-          color: '#2d1d1a',
+          background: '#fcedf3',
+          color: '#2c1622',
           fontFamily: 'serif',
           overflow: 'hidden',
           padding: '64px',
@@ -33,8 +33,8 @@ export default function OpenGraphImage() {
             width: '380px',
             height: '380px',
             borderRadius: '9999px',
-            border: '1px solid rgba(45, 29, 26, 0.18)',
-            background: 'rgba(255, 255, 255, 0.22)',
+            border: '1px solid #efcbda',
+            background: '#f7d6e4',
           }}
         />
 
@@ -45,8 +45,8 @@ export default function OpenGraphImage() {
             justifyContent: 'space-between',
             width: '100%',
             height: '100%',
-            border: '1px solid rgba(45, 29, 26, 0.18)',
-            background: 'rgba(255, 255, 255, 0.45)',
+            border: '1px solid #efcbda',
+            background: '#ffffff',
             padding: '56px',
           }}
         >

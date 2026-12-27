@@ -1,0 +1,218 @@
+'use client'
+
+import { type CSSProperties, type KeyboardEvent, type PointerEvent, useRef, useState } from 'react'
+
+import Image from 'next/image'
+
+import { siteContent } from '@/lib/content'
+import { applyCzechNbsp } from '@/lib/utils'
+
+import chairImage from '@/src/assets/studio-chair.webp'
+import oilsImage from '@/src/assets/studio-oils.webp'
+import tableImage from '@/src/assets/studio-table.webp'
+import { Chevron } from '@/src/components/shared/Chevron'
+import { Print } from '@/src/components/shared/Print'
+
+const copy = siteContent.studio
+const FADE_MS = 280
+
+const SOURCES = [
+  {
+    src: tableImage,
+    cut: 'table',
+    className: 's-table',
+    sizes: '(min-width: 1440px) 560px, (min-width: 761px) 42vw, 92vw',
+  },
+  {
+    src: chairImage,
+    cut: 'chair',
+    className: 's-chair',
+    sizes: '(min-width: 1440px) 360px, (min-width: 761px) 26vw, 44vw',
+  },
+  {
+    src: oilsImage,
+    cut: 'oils',
+    className: 's-oils',
+    sizes: '(min-width: 1440px) 390px, (min-width: 761px) 28vw, 46vw',
+  },
+] as const
+
+const photos = SOURCES.map((source, index) => ({ ...source, ...copy.images[index] }))
+
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/** The page behind stays put; the padding makes up for a classic scrollbar that disappears. */
+function lockScroll() {
+  const root = document.documentElement
+  const scrollbar = window.innerWidth - root.clientWidth
+  root.style.overflow = 'hidden'
+  document.body.style.paddingRight = scrollbar ? `${scrollbar}px` : ''
+}
+
+function unlockScroll() {
+  document.documentElement.style.overflow = ''
+  document.body.style.paddingRight = ''
+}
+
+/**
+ * Three framed photographs that open in a native modal dialog. The browser provides the inert page; focus return,
+ * arrow keys, swipe, wrap-around Tab and the scroll lock live here.
+ */
+export default function StudioGallery() {
+  // null until the first opening, so the large images are not downloaded with the page.
+  const [current, setCurrent] = useState<number | null>(null)
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const closeButtonRef = useRef<HTMLButtonElement>(null)
+  const openerRef = useRef<HTMLButtonElement | null>(null)
+  const swipeStart = useRef<{ x: number; y: number } | null>(null)
+  const wasSwipe = useRef(false)
+  const closeTimer = useRef(0)
+
+  const step = (by: number) =>
+    setCurrent((index) => (index === null ? index : (index + by + photos.length) % photos.length))
+
+  const open = (index: number, opener: HTMLButtonElement) => {
+    const dialog = dialogRef.current
+    if (!dialog) return
+
+    window.clearTimeout(closeTimer.current)
+    openerRef.current = opener
+    setCurrent(index)
+    if (!dialog.open) {
+      lockScroll()
+      dialog.showModal()
+    }
+    window.requestAnimationFrame(() => dialog.classList.add('on'))
+    closeButtonRef.current?.focus()
+  }
+
+  const close = () => {
+    dialogRef.current?.classList.remove('on')
+    window.clearTimeout(closeTimer.current)
+    closeTimer.current = window.setTimeout(() => dialogRef.current?.close(), prefersReducedMotion() ? 0 : FADE_MS)
+  }
+
+  const handleClosed = () => {
+    dialogRef.current?.classList.remove('on')
+    unlockScroll()
+    // Safari does not focus a clicked button, so the browser alone would have nothing to return to.
+    openerRef.current?.focus({ preventScroll: true })
+  }
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDialogElement>) => {
+    if (event.key === 'ArrowLeft') step(-1)
+    else if (event.key === 'ArrowRight') step(1)
+    else if (event.key === 'Escape') close()
+    else if (event.key === 'Tab') {
+      const buttons = Array.from(event.currentTarget.querySelectorAll('button'))
+      const index = buttons.findIndex((button) => button === document.activeElement)
+      buttons[(index + (event.shiftKey ? -1 : 1) + buttons.length) % buttons.length].focus()
+    } else return
+
+    event.preventDefault()
+  }
+
+  const handlePointerDown = (event: PointerEvent<HTMLDialogElement>) => {
+    wasSwipe.current = false
+    if (event.pointerType === 'mouse' || (event.target as Element).closest('button')) return
+    swipeStart.current = { x: event.clientX, y: event.clientY }
+  }
+
+  const handlePointerUp = (event: PointerEvent<HTMLDialogElement>) => {
+    const start = swipeStart.current
+    swipeStart.current = null
+    if (!start) return
+
+    const dx = event.clientX - start.x
+    const dy = event.clientY - start.y
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      wasSwipe.current = true
+      step(dx < 0 ? 1 : -1)
+    }
+  }
+
+  const photo = current === null ? null : photos[current]
+
+  return (
+    <>
+      <div className='shots'>
+        {photos.map((item, index) => (
+          <button
+            key={item.id}
+            type='button'
+            className={`ph ${item.className}`}
+            data-reveal
+            aria-haspopup='dialog'
+            aria-label={`${copy.enlarge}: ${item.alt}`}
+            aria-describedby={`studio-caption-${item.id}`}
+            onClick={(event) => open(index, event.currentTarget)}
+          >
+            <Print cut={item.cut} mid>
+              <Image src={item.src} alt={item.alt} sizes={item.sizes} />
+            </Print>
+            <span className='cap' id={`studio-caption-${item.id}`}>
+              {applyCzechNbsp(item.caption)}
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <dialog
+        ref={dialogRef}
+        className='lb'
+        aria-label={copy.lightboxLabel}
+        onClose={handleClosed}
+        onCancel={(event) => {
+          event.preventDefault()
+          close()
+        }}
+        onKeyDown={handleKeyDown}
+        onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={() => (swipeStart.current = null)}
+        onClick={(event) => {
+          // A click on the dimmed area beside the picture closes; the click that ends a swipe does not.
+          const target = event.target as Element
+          if (!wasSwipe.current && (target === event.currentTarget || target.tagName === 'FIGURE')) close()
+          wasSwipe.current = false
+        }}
+      >
+        <figure>
+          <div className='lb-frame'>
+            {photo ? (
+              <Image
+                key={photo.id}
+                className='fresh'
+                src={photo.src}
+                alt={photo.alt}
+                quality={90}
+                sizes='(min-width: 761px) calc(100vw - 160px), calc(100vw - 32px)'
+                style={{ '--w': `${photo.src.width}px` } as CSSProperties}
+                loading='eager'
+              />
+            ) : null}
+            <button ref={closeButtonRef} type='button' className='close' aria-label={copy.close} onClick={close}>
+              <svg width='16' height='16' fill='none' stroke='currentColor' strokeWidth='1.7' aria-hidden='true'>
+                <path d='M2 2l12 12M14 2L2 14' />
+              </svg>
+            </button>
+            <button type='button' className='prev' aria-label={copy.previous} onClick={() => step(-1)}>
+              <Chevron direction='left' />
+            </button>
+            <button type='button' className='next' aria-label={copy.next} onClick={() => step(1)}>
+              <Chevron direction='right' />
+            </button>
+          </div>
+        </figure>
+        <p aria-live='polite'>
+          {photo ? (
+            <>
+              {applyCzechNbsp(photo.caption)}
+              <span>{`${(current ?? 0) + 1} / ${photos.length}`}</span>
+            </>
+          ) : null}
+        </p>
+      </dialog>
+    </>
+  )
+}

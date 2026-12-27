@@ -1,7 +1,5 @@
 'use client'
 
-import { LogOut } from 'lucide-react'
-
 import { signOut } from '@/app/actions/user'
 
 export default function SignOut() {
@@ -11,12 +9,19 @@ export default function SignOut() {
   }
 
   return (
-    <button
-      className='border-line text-body hover:bg-surface-alt focus-visible:ring-brand/30 ml-auto flex h-11 cursor-pointer items-center gap-2 rounded-full border bg-white px-5 text-sm transition-colors outline-none focus-visible:ring-4'
-      onClick={handleSignOut}
-    >
-      <span>Odhlásit</span>
-      <LogOut className='h-4 w-4' />
+    <button type='button' className='cut ghost' onClick={handleSignOut}>
+      Odhlásit
+      <svg
+        width='16'
+        height='16'
+        viewBox='0 0 16 16'
+        fill='none'
+        stroke='currentColor'
+        strokeWidth='1.5'
+        aria-hidden='true'
+      >
+        <path d='M6 14H2V2h4M10 4l4 4-4 4M14 8H6' />
+      </svg>
     </button>
   )
 }

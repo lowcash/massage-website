@@ -1,454 +1,144 @@
 @import 'tailwindcss';
-@import 'tw-animate-css';
+@import './paper.css';
 
-@theme {
-  /*
-   * Quiet Salon palette: warm neutrals (linen, sand) with one confident clay accent (brand), a deep night tone for the footer and a sage for availability.
-   * OKLCH primary, sRGB fallbacks below. Text pairs are AA on every surface they are used on.
-   */
-  --color-ink: oklch(0.25 0.016 55);
-  --color-body: oklch(0.36 0.016 58);
-  --color-muted-ink: oklch(0.44 0.018 60);
-  --color-brand: oklch(0.47 0.1 38);
-  --color-brand-hover: oklch(0.4 0.09 38);
-  --color-brand-soft: oklch(0.92 0.03 55);
-  --color-on-brand: oklch(0.99 0.006 85);
-  --color-surface: oklch(0.978 0.008 82);
-  --color-band: oklch(0.942 0.022 76);
-  --color-surface-alt: oklch(0.91 0.028 72);
-  --color-paper: oklch(0.996 0.003 85);
-  --color-line: oklch(0.84 0.022 72);
-  --color-night: oklch(0.27 0.02 50);
-  --color-sage: oklch(0.46 0.07 150);
-  --color-whatsapp: oklch(0.47 0.07 155);
-  --color-whatsapp-hover: oklch(0.41 0.065 155);
-  --color-slot-unavailable: oklch(0.62 0.012 70);
-  --color-brand-glow: rgb(138 74 56 / 0.16);
-  --color-overlay-nav: rgb(60 50 40 / 0.06);
-  --color-skip-offset: #f4efe8;
-  --color-dot-ring: rgb(138 74 56 / 0.16);
-  --color-success: #059669;
-  --color-success-soft: #ecfdf5;
-  --color-success-border: #a7f3d0;
-  --color-success-ink: #065f46;
-  --color-danger-soft: #fef2f2;
-  --color-danger: #b91c1c;
-
-  /* Radius scale: pill (buttons, chips, slots), md 1rem (rows, panels), lg 1.5rem (sections panels, images). */
-  --radius-md: 1rem;
-  --radius-lg: 1.5rem;
-
-  --shadow-soft: 0 1px 2px rgb(60 50 40 / 0.04), 0 12px 36px rgb(60 50 40 / 0.05);
-  --shadow-lift: 0 1px 3px rgb(60 50 40 / 0.05), 0 16px 40px rgb(60 50 40 / 0.08);
-
-  --font-dancing: 'Dancing Script', cursive;
-  --font-display: 'Fraunces', Georgia, serif;
-  --font-sans-display: 'DM Sans', sans-serif;
-
-  /* Fluid type scale (rem clamp, 360 to 1440px). */
-  --text-fluid--1: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
-  --text-fluid-0: clamp(1.0625rem, 1.03rem + 0.15vw, 1.1875rem);
-  --text-fluid-1: clamp(1.25rem, 1.15rem + 0.45vw, 1.5rem);
-  --text-fluid-2: clamp(1.5rem, 1.3rem + 0.9vw, 2rem);
-  --text-fluid-3: clamp(1.9rem, 1.5rem + 1.7vw, 2.9rem);
-  --text-fluid-4: clamp(2.4rem, 1.7rem + 3vw, 4.1rem);
-  --text-fluid-hero: clamp(2.85rem, 1.6rem + 5.2vw, 6rem);
-
-  /* Fluid space. */
-  --spacing-s1: clamp(0.5rem, 0.47rem + 0.12vw, 0.625rem);
-  --spacing-s2: clamp(0.875rem, 0.8rem + 0.3vw, 1.125rem);
-  --spacing-s3: clamp(1.25rem, 1.1rem + 0.6vw, 1.75rem);
-  --spacing-s4: clamp(2rem, 1.6rem + 1.6vw, 3rem);
-  --spacing-s5: clamp(3rem, 2.2rem + 3.2vw, 5.5rem);
-  --spacing-s6: clamp(4.5rem, 3rem + 6vw, 9rem);
-
-  --ease-out: cubic-bezier(0.22, 0.7, 0.2, 1);
-  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
-
-  --animate-whatsapp-pulse: whatsapp-pulse 1.8s ease-out 1;
-
-  @keyframes whatsapp-pulse {
-    0% {
-      transform: scale(1);
-      opacity: 0.55;
-    }
-    70% {
-      transform: scale(1.35);
-      opacity: 0;
-    }
-    100% {
-      transform: scale(1.35);
-      opacity: 0;
-    }
-  }
-}
-
-/* Old browsers without OKLCH get the sRGB equivalents. */
-@supports not (color: oklch(0 0 0)) {
-  :root {
-    --color-ink: #2e2622;
-    --color-body: #4d433d;
-    --color-muted-ink: #62564f;
-    --color-brand: #8b4a38;
-    --color-brand-hover: #6e3a2b;
-    --color-brand-soft: #f0e0d6;
-    --color-on-brand: #fdfaf4;
-    --color-surface: #faf6ef;
-    --color-band: #f1e9dc;
-    --color-surface-alt: #e8dccb;
-    --color-paper: #fefcf8;
-    --color-line: #d8ccba;
-    --color-night: #34261f;
-    --color-sage: #4a6a4f;
-    --color-whatsapp: #3d6e55;
-    --color-whatsapp-hover: #2f5842;
-    --color-slot-unavailable: #a39b90;
-  }
-}
-
-/* Hide native scrollbar globally while keeping scroll enabled */
-::-webkit-scrollbar {
-  width: 0;
-  height: 0;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: transparent;
-}
-
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
-}
-
-.no-scrollbar {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
+/* White, one light blush, dark plum text; the logo magenta is the only accent. */
 :root {
-  /* Plain length so JS/tests can parseFloat it; offset below adds the iOS notch inset. */
-  --navigation-bar-height: 70px;
+  --shade: #fcedf3;
+  --ink: #2c1622;
+  --soft: #65505b;
+  --magenta: #ad1260;
+  --deep: #860b49;
+  /* Outline of controls and outline of cards. */
+  --edge: rgb(44 22 34 / 0.26);
+  --card-edge: #efcbda;
+  --ease: cubic-bezier(0.33, 0.1, 0.2, 1);
+  --hover: 0.32s var(--ease);
+
+  /* Plain length so JS and tests can parseFloat it; the offset below adds the iOS notch inset. */
+  --navigation-bar-height: 76px;
   --navigation-offset: calc(var(--navigation-bar-height) + env(safe-area-inset-top, 0px));
 }
 
-/* Hero sits at the document top — scroll-margin would leave a dead zone when scrolling back to #hero. */
-section[id]:not(#hero) {
-  scroll-margin-top: var(--navigation-offset);
-}
-
-[id$='-heading'] {
-  scroll-margin-top: var(--navigation-offset);
-}
-
-button:not(:disabled),
-[role='button'],
-a {
-  cursor: pointer;
-}
-
-button:disabled {
-  cursor: not-allowed;
-}
-
-:where(a, button, input, select, textarea, iframe):focus-visible {
-  outline: 2px solid var(--color-brand);
-  outline-offset: 3px;
-}
-
-.font-dancing {
-  font-family: var(--font-dancing);
-}
-
-.font-display {
-  font-family: var(--font-display);
-}
-
-@theme inline {
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
-}
-
-:root {
-  --radius: 0.625rem;
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-}
-
-@layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
-
-  html {
-    scrollbar-width: none;
-    background: var(--color-surface);
-    -webkit-text-size-adjust: 100%;
-    /* Only on the root scroller — scroll-smooth on * fights iOS momentum and hash navigation. */
-    scroll-behavior: smooth;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-  }
-
-  body {
-    background: var(--color-surface);
-    color: var(--color-body);
-    overflow-x: clip;
-    text-rendering: optimizeLegibility;
-    font-family: var(--font-sans-display);
-    font-size: var(--text-fluid-0);
-    line-height: 1.65;
-    scrollbar-width: none;
-    padding-bottom: env(safe-area-inset-bottom);
+@media (max-width: 760px) {
+  :root {
+    --navigation-bar-height: 64px;
   }
 }
 
-/*
- * Global kill-switch for leftover animations/transitions when the user asks for reduced motion.
- * Intentional: components should still prefer motion-safe: variants; this catches anything that slips through.
- * html scroll-behavior is handled separately above.
- */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
+html {
+  overflow-x: clip;
+  background: #fff;
+  -webkit-text-size-adjust: 100%;
+  /* Only on the root scroller: scroll-smooth on * fights iOS momentum and hash navigation. */
+  scroll-behavior: smooth;
+}
+
+body {
+  overflow-x: clip;
+  background: #fff;
+  color: var(--ink);
+  font:
+    420 1.125rem/1.55 var(--font-ysabeau),
+    'Gill Sans',
+    Optima,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
 /*
  * Czech typography. Non-breaking spaces (lib/typography.ts) bind short words; these rules handle the
  * rest, because where a line breaks depends on the viewport: balanced headings, no one-word last line.
  */
-@layer base {
-  h1,
-  h2,
-  h3,
-  h4,
-  .text-balance-all {
-    text-wrap: balance;
-  }
+h1,
+h2 {
+  text-wrap: balance;
+}
 
-  p,
-  li,
-  blockquote {
-    text-wrap: pretty;
+p,
+li {
+  text-wrap: pretty;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--magenta);
+  outline-offset: 3px;
+}
+
+.skip-link:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.skip-link:focus {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 100;
+  padding: 10px 20px;
+  background: var(--ink);
+  color: #fff;
+}
+
+/* Solid button with scissor-cut edges. The shape sits on ::before, so focus rings are never clipped. */
+.btn {
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+  padding: 14px 28px 15px;
+  color: #fff;
+  font-weight: 560;
+  line-height: 1.3;
+  text-align: center;
+  transition:
+    color var(--hover),
+    transform var(--hover);
+}
+
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--magenta);
+  clip-path: var(--g, var(--g1));
+  transition: background-color var(--hover);
+}
+
+.btn:not(:disabled):hover::before {
+  background: var(--deep);
+}
+
+@media (hover: hover) {
+  .btn[href]:hover {
+    transform: translateY(-2px);
   }
 }
 
-/* Headings: Fraunces, light weight, soft optical axes. */
-@layer base {
-  h1,
-  h2,
-  h3,
-  h4 {
-    font-family: var(--font-display);
-    color: var(--color-ink);
-    font-weight: 340;
-    font-variation-settings:
-      'SOFT' 60,
-      'opsz' 96;
-    letter-spacing: -0.01em;
-    line-height: 1.12;
-  }
+.btn:disabled {
+  color: var(--soft);
 }
 
-#hero {
-  overflow-anchor: none;
-}
-
-/*
- * Motion is opt-in: the default state (no JS, reduced motion, no support) is the final visible state.
- * Scroll-driven where supported; otherwise RevealFallback adds .in once from an IntersectionObserver.
- */
-/*
- * Slow and quiet. Text only rises a few pixels, it never changes opacity: a half transparent text node has a
- * transient contrast below AA, which axe and Lighthouse measure at whatever scroll position they run. Images
- * and other text-free blocks (.reveal-media) do fade in gently.
- */
-@keyframes rise {
-  from {
-    translate: 0 0.75rem;
-  }
-  to {
-    translate: 0 0;
-  }
-}
-
-@keyframes rise-soft {
-  from {
-    translate: 0 0.5rem;
-  }
-  to {
-    translate: 0 0;
-  }
-}
-
-@keyframes fade-media {
-  from {
-    opacity: 0.35;
-    translate: 0 0.5rem;
-  }
-  to {
-    opacity: 1;
-    translate: 0 0;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .reveal {
-      animation: rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 70%;
-    }
-
-    .reveal-media {
-      animation: fade-media linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 80%;
-    }
-
-    .reveal-soft {
-      animation: rise-soft linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 60%;
-    }
-  }
-
-  @supports not (animation-timeline: view()) {
-    .js .reveal,
-    .js .reveal-soft,
-    .js .reveal-media {
-      translate: 0 0.6rem;
-      transition: translate 1400ms var(--ease-soft);
-    }
-
-    .js .reveal-media {
-      opacity: 0.35;
-      transition:
-        opacity 1400ms var(--ease-soft),
-        translate 1400ms var(--ease-soft);
-    }
-
-    .js .reveal.in,
-    .js .reveal-soft.in,
-    .js .reveal-media.in {
-      opacity: 1;
-      translate: 0 0;
-    }
-  }
-
-  @view-transition {
-    navigation: auto;
-  }
-
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation-duration: 600ms;
-    animation-timing-function: var(--ease-soft);
-  }
+.btn:disabled::before {
+  background: var(--shade);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .row-lift:hover {
-    translate: none;
+  html {
+    scroll-behavior: auto;
   }
-}
 
-/* No hover lift on touch devices. */
-@media (hover: none) {
-  .row-lift:hover {
-    translate: none;
-    box-shadow: none;
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
   }
-}
-
-/* Underline wipe for text links (nav, footer). */
-.link-wipe {
-  background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat;
-  transition: background-size 600ms var(--ease-soft);
-}
-
-.link-wipe:hover,
-.link-wipe[aria-current='location'] {
-  background-size: 100% 1px;
-}
-
-/* Photography: natural colour with only a hint of warmth; no wash, no overlay. */
-.photo-soft {
-  filter: saturate(0.88) contrast(1.02);
 }

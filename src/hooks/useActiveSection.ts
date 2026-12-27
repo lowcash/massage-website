@@ -1,8 +1,8 @@
 'use client'
 
-import { type RefObject, useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
-import { siteContent } from '@/lib/content'
+import { PAGE_SECTIONS } from '@/lib/content'
 import { scrollToSection, updateLocationHash } from '@/lib/utils'
 
 import { isProgrammaticScrollActive, resolveActiveSection } from '@/src/lib/navigation-core-adapter'
@@ -10,23 +10,11 @@ import { isProgrammaticScrollActive, resolveActiveSection } from '@/src/lib/navi
 /** After a nav click, keep the clicked section highlighted while the smooth scroll runs. */
 const NAVIGATION_SYNC_LOCK_MS = 1400
 
-interface UseActiveSectionOptions {
-  /**
-   * While true (mobile drawer locks the body with position:fixed), scroll metrics collapse and the
-   * resolver would falsely pick the last section — keep the highlight frozen until unlock.
-   */
-  isScrollFrozenRef: RefObject<boolean>
-}
-
-/**
- * Hash sync, active section highlight, header "scrolled" state and scroll progress bar.
- * Returns `progressRef` — attach it to the progress bar element (scaled via `style.scale`).
- */
-export function useActiveSection({ isScrollFrozenRef }: UseActiveSectionOptions) {
-  const [isScrolled, setIsScrolled] = useState(false)
-  const [activeSection, setActiveSection] = useState('hero')
+/** Hash sync, active section highlight and "first screen is behind" (shows the back-to-top button). */
+export function useActiveSection() {
+  const [isPastFold, setIsPastFold] = useState(false)
+  const [activeSection, setActiveSection] = useState<string>('hero')
   const navigationLockRef = useRef<{ sectionId: string; expiresAt: number } | null>(null)
-  const progressRef = useRef<HTMLDivElement>(null)
 
   /** Highlight `sectionId` immediately and ignore observer updates for NAVIGATION_SYNC_LOCK_MS. */
   const lockSection = useCallback((sectionId: string) => {
@@ -67,7 +55,6 @@ export function useActiveSection({ isScrollFrozenRef }: UseActiveSectionOptions)
   }, [])
 
   useEffect(() => {
-    const sectionIds = ['hero', ...siteContent.navigation.items.map((item) => item.href.replace('#', ''))]
     let frameId: number | null = null
     let hashSyncTimerId: number | null = null
     let pendingHashSectionId: string | null = null
@@ -105,13 +92,7 @@ export function useActiveSection({ isScrollFrozenRef }: UseActiveSectionOptions)
         navigationLockRef.current = null
       }
 
-      // While the drawer locks body with position:fixed, scroll metrics collapse and the
-      // resolver falsely picks the last section — keep the highlight frozen until unlock.
-      if (isScrollFrozenRef.current) {
-        return
-      }
-
-      const currentSection = resolveActiveSection(sectionIds) ?? 'hero'
+      const currentSection = resolveActiveSection(PAGE_SECTIONS) ?? 'hero'
 
       setActiveSection(currentSection)
       if (!isProgrammaticScrollActive()) {
@@ -119,19 +100,9 @@ export function useActiveSection({ isScrollFrozenRef }: UseActiveSectionOptions)
       }
     }
 
-    const updateScrollProgress = () => {
-      const scrollable = document.documentElement.scrollHeight - window.innerHeight
-      const progress = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0
-
-      if (progressRef.current) {
-        progressRef.current.style.scale = `${progress} 1`
-      }
-    }
-
     const runNavigationSync = () => {
       frameId = null
-      setIsScrolled(window.scrollY > 18)
-      updateScrollProgress()
+      setIsPastFold(window.scrollY > window.innerHeight * 0.9)
       updateActiveSection()
     }
 
@@ -165,7 +136,7 @@ export function useActiveSection({ isScrollFrozenRef }: UseActiveSectionOptions)
         window.clearTimeout(hashSyncTimerId)
       }
     }
-  }, [isScrollFrozenRef])
+  }, [])
 
-  return { activeSection, isScrolled, progressRef, lockSection, releaseSectionLock }
+  return { activeSection, isPastFold, lockSection, releaseSectionLock }
 }

@@ -1,8 +1,6 @@
 'use client'
 
-import { Search, X } from 'lucide-react'
-
-import { timeToInput } from '@/lib/utils'
+import { applyCzechNbsp, timeToInput } from '@/lib/utils'
 
 import { CalendarItem } from '@/types/calendar'
 
@@ -50,7 +48,11 @@ function matchesQuery(item: CalendarItem, query: string) {
   return tokens.every((token) => haystack.includes(token))
 }
 
-const dayLabel = (dayKey: string) => dayLabelFormatter.format(new Date(`${dayKey}T12:00:00Z`))
+/** "Pátek 23. 10." */
+const dayLabel = (dayKey: string) => {
+  const label = dayLabelFormatter.format(new Date(`${dayKey}T12:00:00Z`))
+  return label.charAt(0).toLocaleUpperCase('cs') + label.slice(1)
+}
 
 type Entry = { item: CalendarItem; index: number }
 
@@ -73,7 +75,7 @@ export function CalendarList({
   const results = isSearching ? entries.filter(({ item }) => matchesQuery(item, query)) : []
 
   const renderRows = (rows: Entry[]) => (
-    <ul className='flex flex-col gap-1'>
+    <ul>
       {rows.map(({ item, index }) => (
         <SlotRow
           key={`${item.date.getTime()}-${index}`}
@@ -88,64 +90,68 @@ export function CalendarList({
   const reservedInDay = dayEntries.filter(({ item }) => item.reserved).length
 
   return (
-    <div className='flex flex-col gap-5'>
-      <div className='relative'>
-        <Search
+    <>
+      <div className='cut search'>
+        <svg
+          width='16'
+          height='16'
+          viewBox='0 0 16 16'
+          fill='none'
+          stroke='currentColor'
+          strokeWidth='1.5'
           aria-hidden='true'
-          className='text-muted-ink pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2'
-        />
+        >
+          <circle cx='7' cy='7' r='5' />
+          <path d='M11 11l4 4' />
+        </svg>
         <input
           type='search'
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
-          placeholder='Hledat: 15:00, pátek, 23. 10., rezervováno…'
+          placeholder='Hledat: 15:00, pátek, rezervováno…'
           aria-label='Hledat termíny'
-          className='border-line focus:border-brand focus:ring-brand/20 text-ink h-12 w-full rounded-xl border bg-white pr-10 pl-10 text-base outline-none focus:ring-4'
         />
         {query ? (
-          <button
-            type='button'
-            onClick={() => onQueryChange('')}
-            aria-label='Vymazat hledání'
-            className='text-muted-ink hover:text-ink absolute top-1/2 right-2 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full'
-          >
-            <X className='h-4 w-4' />
+          <button type='button' className='clear' onClick={() => onQueryChange('')} aria-label='Vymazat hledání'>
+            <svg width='12' height='12' fill='none' stroke='currentColor' strokeWidth='1.5' aria-hidden='true'>
+              <path d='M1 1l10 10M11 1L1 11' />
+            </svg>
           </button>
         ) : null}
       </div>
 
       {isSearching ? (
-        <section aria-label='Výsledky hledání' className='flex flex-col gap-4'>
-          <p className='text-muted-ink text-sm' aria-live='polite'>
+        <section aria-label='Výsledky hledání' className='results'>
+          <p className='count' aria-live='polite'>
             {results.length === 0
               ? 'Žádný termín neodpovídá hledání.'
-              : `Nalezeno ${results.length} ${termWord(results.length)} ve všech dnech`}
+              : `Nalezeno: ${results.length} ${termWord(results.length)}`}
           </p>
           {Array.from(new Set(results.map(({ item }) => dayKeyFormatter.format(item.date)))).map((key) => (
             <div key={key}>
-              <h3 className='text-ink mb-1 px-3 text-sm font-medium first-letter:uppercase'>{dayLabel(key)}</h3>
+              <h3>{dayLabel(key)}</h3>
               {renderRows(results.filter(({ item }) => dayKeyFormatter.format(item.date) === key))}
             </div>
           ))}
         </section>
       ) : (
-        <section aria-label={dayLabel(selectedDay)} className='flex flex-col gap-4'>
-          <div>
-            <h3 className='font-display text-ink text-2xl first-letter:uppercase'>{dayLabel(selectedDay)}</h3>
-            <p className='text-muted-ink text-sm'>
-              {dayEntries.length === 0
+        <section aria-label={dayLabel(selectedDay)}>
+          <h2 className='dayname'>{dayLabel(selectedDay)}</h2>
+          <p className='count'>
+            {applyCzechNbsp(
+              dayEntries.length === 0
                 ? 'V tento den zatím nejsou žádné termíny.'
-                : `${dayEntries.length} ${termWord(dayEntries.length)}${reservedInDay > 0 ? `, z toho ${reservedInDay} rezervováno` : ''}`}
-            </p>
-          </div>
+                : `${dayEntries.length} ${termWord(dayEntries.length)}${reservedInDay > 0 ? `, z toho ${reservedInDay} rezervováno` : ''}`,
+            )}
+          </p>
 
           {dayEntries.length > 0 ? (
-            <div>
-              <p aria-hidden='true' className='text-muted-ink mb-1 pr-16 text-right text-xs'>
+            <>
+              <p aria-hidden='true' className='colhead'>
                 Rezervováno
               </p>
               {renderRows(dayEntries)}
-            </div>
+            </>
           ) : null}
 
           <AddTimeForm
@@ -156,6 +162,6 @@ export function CalendarList({
           />
         </section>
       )}
-    </div>
+    </>
   )
 }

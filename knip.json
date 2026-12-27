@@ -9,7 +9,7 @@
     "tests/**/*.ts",
     "scripts/**/*.mjs"
   ],
-  "ignoreDependencies": ["tw-animate-css", "tailwindcss"],
+  "ignoreDependencies": ["tailwindcss"],
   "ignoreBinaries": ["redis-cli", "redis-server"],
   "ignoreExportsUsedInFile": true
 }

@@ -38,7 +38,7 @@ test.describe('SEO outputs', () => {
 
     const manifest = await manifestResponse.json()
     expect(manifest.name).toBe('Pohlazení po těle a duši')
-    expect(manifest.theme_color).toBe('#f6edeb')
+    expect(manifest.theme_color).toBe('#ffffff')
 
     const seznamResponse = await request.get('/seznam-wmt-k9RUaFLb80EExx1s2FX1SG2L1BYHtHn8.txt')
     expect(seznamResponse.ok()).toBe(true)

@@ -163,6 +163,8 @@ test('daily backup keeps the first state of the day, latest follows each write',
   await expect.poll(async () => (await readCalendar()).filter((slot) => slot.reserved).length).toBe(2)
   const afterFirstWrite = await redis.get(CALENDAR_KEY)
 
+  // On a phone the message slides in over the next row; click only once it is there, like a person would.
+  await expect(page.getByText('je nově rezervovaný')).toBeVisible()
   await page.getByRole('switch', { name: 'Rezervováno 11:00' }).click()
   await expect.poll(async () => await redis.get(CALENDAR_KEY)).not.toBe(afterFirstWrite)
 
@@ -246,7 +248,7 @@ test('search looks through all days and returns to the day view when cleared', a
   const search = page.getByRole('searchbox', { name: 'Hledat termíny' })
 
   await search.fill('14:00')
-  await expect(page.getByText('Nalezeno 1 termín ve všech dnech')).toBeVisible()
+  await expect(page.getByText('Nalezeno: 1 termín')).toBeVisible()
   await expect(page.getByRole('switch', { name: 'Rezervováno 14:00' })).toBeVisible()
 
   await search.fill('rezervováno')
@@ -292,6 +294,7 @@ test.describe('undo', () => {
 
     await page.getByRole('switch', { name: 'Rezervováno 10:00' }).click()
     await expect.poll(async () => (await readCalendar()).filter((slot) => slot.reserved).length).toBe(2)
+    await expect(page.getByText('je nově rezervovaný')).toBeVisible()
     await page.getByRole('switch', { name: 'Rezervováno 11:00' }).click()
     await expect.poll(async () => (await readCalendar()).filter((slot) => slot.reserved).length).toBe(1)
 

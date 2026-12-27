@@ -1,0 +1,422 @@
+/*
+ * Cut-paper shapes and drawn lines shared by the public page and the admin.
+ *   --hand*   short drawn strokes that repeat (links, day cards)
+ *   --full-*  full-width separators, one non-repeating stroke each, stretched to the box
+ *   --p1..p4  scissor cuts for sheets and cards, --g1..g4 calmer cuts for buttons and controls
+ *   *r        the same cut as an even ring (outline); lay it over a fill of the same shape
+ * Neighbours take different numbers, so no two edges side by side look alike.
+ */
+:root {
+  --hand: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='8' fill='none'%3E%3Cpath d='M0 4C18 2 34 6.200 62 5S104 1.800 132 3.400S178 6.400 206 4.600S244 2.200 260 4' stroke='%232c1622' stroke-opacity='.3' stroke-width='1.300'/%3E%3C/svg%3E");
+  --hand-m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='8' fill='none'%3E%3Cpath d='M0 4.600C9 2.800 21 6.400 37 5S57 2.600 70 4S84 5.800 92 4.600' stroke='%23ad1260' stroke-opacity='1' stroke-width='1.300'/%3E%3C/svg%3E");
+  --hand-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='8' fill='none'%3E%3Cpath d='M0 5.200C14 3 27 1.600 49 3.800S88 6.600 111 4.400S140 7 150 5.200' stroke='%23ad1260' stroke-opacity='.9' stroke-width='1.300'/%3E%3C/svg%3E");
+  --hand-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='8' fill='none'%3E%3Cpath d='M0 3.400C12 5.800 24 2.200 41 4.200S70 6.800 86 4.600S101 1 110 3.400' stroke='%23ad1260' stroke-opacity='.9' stroke-width='1.300'/%3E%3C/svg%3E");
+  --full-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 8' preserveAspectRatio='none' fill='none'%3E%3Cpath d='M0 4.200C90 2 170 5.800 300 4.400S470 1.600 610 3.800S830 6.600 920 4.200S980 2.600 1000 3.400' vector-effect='non-scaling-stroke' stroke='%232c1622' stroke-opacity='.3' stroke-width='1.300'/%3E%3C/svg%3E");
+  --full-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 8' preserveAspectRatio='none' fill='none'%3E%3Cpath d='M0 3.200C60 5.600 140 2.200 260 3.900S420 6.800 560 4.200S700 1.800 800 3.600S930 6.200 1000 4.400' vector-effect='non-scaling-stroke' stroke='%232c1622' stroke-opacity='.3' stroke-width='1.300'/%3E%3C/svg%3E");
+  --full-c: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 8' preserveAspectRatio='none' fill='none'%3E%3Cpath d='M0 5C110 2.600 210 6.200 350 4S520 1.400 650 3.600S850 6.400 1000 3' vector-effect='non-scaling-stroke' stroke='%232c1622' stroke-opacity='.3' stroke-width='1.300'/%3E%3C/svg%3E");
+  --p1: polygon(
+    0 7px,
+    23% 1px,
+    58% 6px,
+    100% 0,
+    calc(100% - 5px) 43%,
+    100% calc(100% - 7px),
+    69% 100%,
+    30% calc(100% - 5px),
+    3px 100%,
+    5px 54%
+  );
+  --p2: polygon(
+    5px 0,
+    37% 5px,
+    71% 0,
+    calc(100% - 1px) 6px,
+    100% 57%,
+    calc(100% - 6px) 100%,
+    62% calc(100% - 6px),
+    26% 100%,
+    0 calc(100% - 4px),
+    2px 38%
+  );
+  --p3: polygon(
+    2px 3px,
+    44% 0,
+    80% 6px,
+    calc(100% - 4px) 1px,
+    100% 34%,
+    calc(100% - 3px) calc(100% - 2px),
+    51% calc(100% - 6px),
+    17% 100%,
+    6px calc(100% - 5px),
+    0 66%
+  );
+  --p4: polygon(
+    0 1px,
+    29% 6px,
+    63% 1px,
+    calc(100% - 44px) 4px,
+    100% 2px,
+    calc(100% - 2px) 68%,
+    calc(100% - 5px) 100%,
+    41% calc(100% - 3px),
+    4px calc(100% - 7px),
+    3px 29%
+  );
+  --g1: polygon(
+    2px 0,
+    38% 2.5px,
+    71% 0,
+    100% 2px,
+    calc(100% - 2px) 100%,
+    64% calc(100% - 2.5px),
+    30% 100%,
+    0 calc(100% - 2px)
+  );
+  --g2: polygon(
+    0 2px,
+    27% 0,
+    56% 2.5px,
+    100% 0,
+    calc(100% - 2px) 100%,
+    49% calc(100% - 2.5px),
+    21% 100%,
+    2px calc(100% - 2px)
+  );
+  --g3: polygon(2px 0, 46% 0, calc(100% - 2px) 2.5px, 100% 100%, 57% calc(100% - 2.5px), 18% 100%, 0 calc(100% - 2px));
+  --g4: polygon(
+    0 2.5px,
+    33% 0,
+    68% 2.5px,
+    100% 0,
+    calc(100% - 2px) 100%,
+    62% calc(100% - 2.5px),
+    35% 100%,
+    2px calc(100% - 2.5px)
+  );
+  --g1r: polygon(
+    evenodd,
+    2px 0,
+    38% 2.5px,
+    71% 0,
+    100% 2px,
+    calc(100% - 2px) 100%,
+    64% calc(100% - 2.5px),
+    30% 100%,
+    0 calc(100% - 2px),
+    2px 0,
+    3px 1px,
+    38% 3.5px,
+    71% 1px,
+    calc(100% - 1px) 3px,
+    calc(100% - 2px - 1px) calc(100% - 1px),
+    64% calc(100% - 2.5px - 1px),
+    30% calc(100% - 1px),
+    1px calc(100% - 2px - 1px),
+    3px 1px,
+    2px 0
+  );
+  --g2r: polygon(
+    evenodd,
+    0 2px,
+    27% 0,
+    56% 2.5px,
+    100% 0,
+    calc(100% - 2px) 100%,
+    49% calc(100% - 2.5px),
+    21% 100%,
+    2px calc(100% - 2px),
+    0 2px,
+    1px 3px,
+    27% 1px,
+    56% 3.5px,
+    calc(100% - 1px) 1px,
+    calc(100% - 2px - 1px) calc(100% - 1px),
+    49% calc(100% - 2.5px - 1px),
+    21% calc(100% - 1px),
+    3px calc(100% - 2px - 1px),
+    1px 3px,
+    0 2px
+  );
+  --g3r: polygon(
+    evenodd,
+    2px 0,
+    46% 0,
+    calc(100% - 2px) 2.5px,
+    100% 100%,
+    57% calc(100% - 2.5px),
+    18% 100%,
+    0 calc(100% - 2px),
+    2px 0,
+    3px 1px,
+    46% 1px,
+    calc(100% - 2px - 1px) 3.5px,
+    calc(100% - 1px) calc(100% - 1px),
+    57% calc(100% - 2.5px - 1px),
+    18% calc(100% - 1px),
+    1px calc(100% - 2px - 1px),
+    3px 1px,
+    2px 0
+  );
+  --g4r: polygon(
+    evenodd,
+    0 2.5px,
+    33% 0,
+    68% 2.5px,
+    100% 0,
+    calc(100% - 2px) 100%,
+    62% calc(100% - 2.5px),
+    35% 100%,
+    2px calc(100% - 2.5px),
+    0 2.5px,
+    1px 3.5px,
+    33% 1px,
+    68% 3.5px,
+    calc(100% - 1px) 1px,
+    calc(100% - 2px - 1px) calc(100% - 1px),
+    62% calc(100% - 2.5px - 1px),
+    35% calc(100% - 1px),
+    3px calc(100% - 2.5px - 1px),
+    1px 3.5px,
+    0 2.5px
+  );
+  --p1r: polygon(
+    evenodd,
+    0 7px,
+    23% 1px,
+    58% 6px,
+    100% 0,
+    calc(100% - 5px) 43%,
+    100% calc(100% - 7px),
+    69% 100%,
+    30% calc(100% - 5px),
+    3px 100%,
+    5px 54%,
+    0 7px,
+    1.5px 8.5px,
+    23% 2.5px,
+    58% 7.5px,
+    calc(100% - 1.5px) 1.5px,
+    calc(100% - 5px - 1.5px) 43%,
+    calc(100% - 1.5px) calc(100% - 7px - 1.5px),
+    69% calc(100% - 1.5px),
+    30% calc(100% - 5px - 1.5px),
+    4.5px calc(100% - 1.5px),
+    6.5px 54%,
+    1.5px 8.5px,
+    0 7px
+  );
+  --p2r: polygon(
+    evenodd,
+    5px 0,
+    37% 5px,
+    71% 0,
+    calc(100% - 1px) 6px,
+    100% 57%,
+    calc(100% - 6px) 100%,
+    62% calc(100% - 6px),
+    26% 100%,
+    0 calc(100% - 4px),
+    2px 38%,
+    5px 0,
+    6.5px 1.5px,
+    37% 6.5px,
+    71% 1.5px,
+    calc(100% - 1px - 1.5px) 7.5px,
+    calc(100% - 1.5px) 57%,
+    calc(100% - 6px - 1.5px) calc(100% - 1.5px),
+    62% calc(100% - 6px - 1.5px),
+    26% calc(100% - 1.5px),
+    1.5px calc(100% - 4px - 1.5px),
+    3.5px 38%,
+    6.5px 1.5px,
+    5px 0
+  );
+  --p3r: polygon(
+    evenodd,
+    2px 3px,
+    44% 0,
+    80% 6px,
+    calc(100% - 4px) 1px,
+    100% 34%,
+    calc(100% - 3px) calc(100% - 2px),
+    51% calc(100% - 6px),
+    17% 100%,
+    6px calc(100% - 5px),
+    0 66%,
+    2px 3px,
+    3.5px 4.5px,
+    44% 1.5px,
+    80% 7.5px,
+    calc(100% - 4px - 1.5px) 2.5px,
+    calc(100% - 1.5px) 34%,
+    calc(100% - 3px - 1.5px) calc(100% - 2px - 1.5px),
+    51% calc(100% - 6px - 1.5px),
+    17% calc(100% - 1.5px),
+    7.5px calc(100% - 5px - 1.5px),
+    1.5px 66%,
+    3.5px 4.5px,
+    2px 3px
+  );
+  --p4r: polygon(
+    evenodd,
+    0 1px,
+    29% 6px,
+    63% 1px,
+    calc(100% - 44px) 4px,
+    100% 2px,
+    calc(100% - 2px) 68%,
+    calc(100% - 5px) 100%,
+    41% calc(100% - 3px),
+    4px calc(100% - 7px),
+    3px 29%,
+    0 1px,
+    1.5px 2.5px,
+    29% 7.5px,
+    63% 2.5px,
+    calc(100% - 44px - 1.5px) 5.5px,
+    calc(100% - 1.5px) 3.5px,
+    calc(100% - 2px - 1.5px) 68%,
+    calc(100% - 5px - 1.5px) calc(100% - 1.5px),
+    41% calc(100% - 3px - 1.5px),
+    5.5px calc(100% - 7px - 1.5px),
+    4.5px 29%,
+    1.5px 2.5px,
+    0 1px
+  );
+}
+
+/* Form controls stay nearly straight. */
+.day,
+.time,
+.pick-box,
+.dd-opt,
+.cal button,
+.chip,
+.search,
+.custom label {
+  --g1: polygon(
+    0.5px 0,
+    38% 1px,
+    71% 0,
+    100% 0.5px,
+    calc(100% - 0.5px) 100%,
+    64% calc(100% - 1px),
+    30% 100%,
+    0 calc(100% - 0.5px)
+  );
+  --g1r: polygon(
+    evenodd,
+    0.5px 0,
+    38% 1px,
+    71% 0,
+    100% 0.5px,
+    calc(100% - 0.5px) 100%,
+    64% calc(100% - 1px),
+    30% 100%,
+    0 calc(100% - 0.5px),
+    0.5px 0,
+    1.5px 1px,
+    38% 2px,
+    71% 1px,
+    calc(100% - 1px) 1.5px,
+    calc(100% - 0.5px - 1px) calc(100% - 1px),
+    64% calc(100% - 1px - 1px),
+    30% calc(100% - 1px),
+    1px calc(100% - 0.5px - 1px),
+    1.5px 1px,
+    0.5px 0
+  );
+  --g2: polygon(
+    0 0.5px,
+    27% 0,
+    56% 1px,
+    100% 0,
+    calc(100% - 0.5px) 100%,
+    49% calc(100% - 1px),
+    21% 100%,
+    0.5px calc(100% - 0.5px)
+  );
+  --g2r: polygon(
+    evenodd,
+    0 0.5px,
+    27% 0,
+    56% 1px,
+    100% 0,
+    calc(100% - 0.5px) 100%,
+    49% calc(100% - 1px),
+    21% 100%,
+    0.5px calc(100% - 0.5px),
+    0 0.5px,
+    1px 1.5px,
+    27% 1px,
+    56% 2px,
+    calc(100% - 1px) 1px,
+    calc(100% - 0.5px - 1px) calc(100% - 1px),
+    49% calc(100% - 1px - 1px),
+    21% calc(100% - 1px),
+    1.5px calc(100% - 0.5px - 1px),
+    1px 1.5px,
+    0 0.5px
+  );
+  --g3: polygon(
+    0.5px 0,
+    46% 0,
+    calc(100% - 0.5px) 1px,
+    100% 100%,
+    57% calc(100% - 1px),
+    18% 100%,
+    0 calc(100% - 0.5px)
+  );
+  --g3r: polygon(
+    evenodd,
+    0.5px 0,
+    46% 0,
+    calc(100% - 0.5px) 1px,
+    100% 100%,
+    57% calc(100% - 1px),
+    18% 100%,
+    0 calc(100% - 0.5px),
+    0.5px 0,
+    1.5px 1px,
+    46% 1px,
+    calc(100% - 0.5px - 1px) 2px,
+    calc(100% - 1px) calc(100% - 1px),
+    57% calc(100% - 1px - 1px),
+    18% calc(100% - 1px),
+    1px calc(100% - 0.5px - 1px),
+    1.5px 1px,
+    0.5px 0
+  );
+  --g4: polygon(
+    0 1px,
+    33% 0,
+    68% 1px,
+    100% 0,
+    calc(100% - 0.5px) 100%,
+    62% calc(100% - 1px),
+    35% 100%,
+    0.5px calc(100% - 1px)
+  );
+  --g4r: polygon(
+    evenodd,
+    0 1px,
+    33% 0,
+    68% 1px,
+    100% 0,
+    calc(100% - 0.5px) 100%,
+    62% calc(100% - 1px),
+    35% 100%,
+    0.5px calc(100% - 1px),
+    0 1px,
+    1px 2px,
+    33% 1px,
+    68% 2px,
+    calc(100% - 1px) 1px,
+    calc(100% - 0.5px - 1px) calc(100% - 1px),
+    62% calc(100% - 1px - 1px),
+    35% calc(100% - 1px),
+    1.5px calc(100% - 1px - 1px),
+    1px 2px,
+    0 1px
+  );
+}

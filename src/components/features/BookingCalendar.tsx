@@ -2,122 +2,19 @@
 
 import { useEffect, useRef, useState } from 'react'
 
-import { Check, ChevronDown } from 'lucide-react'
+import { type BookingDay, buildBookingDays, formatDayShort } from '@/lib/booking-days'
+import { siteContent, whatsappUrl } from '@/lib/content'
+import { applyCzechNbsp } from '@/lib/utils'
 
-import {
-  type BookingDay,
-  addMinutesToTime,
-  buildBookingDays,
-  formatDayLong,
-  formatDayShort,
-  monthKeyOf,
-  parseDurationMinutes,
-  pluralFreeSlots,
-} from '@/lib/booking-days'
-import { siteContent } from '@/lib/content'
-import { pragueDayKey } from '@/lib/prague-time'
-import { applyCzechNbsp, cn } from '@/lib/utils'
-
-import MonthGrid from '@/src/components/features/booking/MonthGrid'
-import { CONTENT_SHELL } from '@/src/components/layout/content-shell'
-import { SectionIntro } from '@/src/components/shared/SectionIntro'
-import { PRIMARY_BUTTON } from '@/src/components/shared/button-styles'
+import DayStrip, { type SlotPick, dayTitle } from '@/src/components/features/booking/DayStrip'
+import ServicePicker from '@/src/components/features/booking/ServicePicker'
 import { useBooking } from '@/src/contexts/BookingContext'
-
-import type { CalendarSlot } from './Calendar'
 
 const copy = siteContent.calendar
 
-function GoodToKnow() {
-  const { heading, items } = copy.goodToKnow
-
-  return (
-    <aside aria-labelledby='booking-good-to-know-heading' className='grid content-start gap-[var(--spacing-s2)]'>
-      <h3 id='booking-good-to-know-heading' className='text-ink text-[length:var(--text-fluid-1)]'>
-        {applyCzechNbsp(heading)}
-      </h3>
-      <ul className='text-body m-0 grid list-none gap-3 p-0 text-[length:var(--text-fluid--1)] md:grid-cols-3 md:gap-[var(--spacing-s3)]'>
-        {items.map((item) => (
-          <li key={item} className='grid grid-cols-[auto_1fr] gap-x-3'>
-            <span aria-hidden='true' className='bg-sage mt-[0.62em] h-[0.3rem] w-[0.3rem] rounded-full' />
-            <span>{applyCzechNbsp(item)}</span>
-          </li>
-        ))}
-      </ul>
-    </aside>
-  )
-}
-
-type StepState = 'done' | 'active' | 'pending'
-
-function StepLabel({ no, children, id, state }: { no: number; children: string; id?: string; state: StepState }) {
-  return (
-    <p
-      id={id}
-      className={cn(
-        'mb-3 flex items-center gap-2.5 text-[0.8125rem] font-medium tracking-[0.12em] uppercase',
-        state === 'pending' ? 'text-muted-ink' : 'text-ink',
-      )}
-    >
-      <span
-        aria-hidden='true'
-        className={cn(
-          'flex h-6 w-6 items-center justify-center rounded-full border text-xs tabular-nums',
-          state === 'done' && 'border-brand bg-brand text-on-brand',
-          state === 'active' && 'border-brand text-brand',
-          state === 'pending' && 'border-line text-muted-ink',
-        )}
-      >
-        {state === 'done' ? <Check className='h-3.5 w-3.5' strokeWidth={3} /> : no}
-      </span>
-      {children}
-    </p>
-  )
-}
-
-const FIELD =
-  'w-full appearance-none rounded-(--radius-md) border border-[color-mix(in_oklab,var(--color-ink)_30%,transparent)] bg-surface px-4 py-3 pr-11 text-ink text-[length:var(--text-fluid-0)] leading-snug transition-colors duration-260 ease-(--ease-soft) hover:border-ink/60'
-
-function ServiceSelect() {
-  const { selectedService, setSelectedService } = useBooking()
-  const { groups, items } = siteContent.services
-
-  return (
-    <div>
-      <StepLabel no={1} id='booking-service-label' state={selectedService ? 'done' : 'active'}>
-        {copy.steps.service}
-      </StepLabel>
-      <div className='relative'>
-        <select
-          aria-labelledby='booking-service-label'
-          aria-describedby='booking-service-hint'
-          value={selectedService ?? ''}
-          onChange={(event) => setSelectedService(event.target.value || null)}
-          className={FIELD}
-        >
-          <option value=''>{copy.serviceNone}</option>
-          {groups.map((group) => (
-            <optgroup key={group.id} label={group.title}>
-              {items
-                .filter((item) => item.category === group.id)
-                .map((item) => (
-                  <option key={item.id} value={item.name}>
-                    {item.duration ? `${item.name} · ${item.duration}` : item.name}
-                  </option>
-                ))}
-            </optgroup>
-          ))}
-        </select>
-        <ChevronDown
-          aria-hidden='true'
-          className='text-muted-ink pointer-events-none absolute top-1/2 right-4 h-5 w-5 -translate-y-1/2'
-        />
-      </div>
-      <p id='booking-service-hint' className='text-muted-ink mt-2 text-[length:var(--text-fluid--1)]'>
-        {copy.serviceOptional}
-      </p>
-    </div>
-  )
+export interface CalendarSlot {
+  date: Date
+  reserved: boolean
 }
 
 interface BookingCalendarProps {
@@ -131,19 +28,15 @@ interface BookingCalendarProps {
 export default function BookingCalendar({ data, generatedAt, demo = false }: BookingCalendarProps) {
   const { selectedService } = useBooking()
   const [now, setNow] = useState(() => (generatedAt ? new Date(generatedAt) : new Date()))
-  const [selectedDay, setSelectedDay] = useState<string | null>(null)
-  const [selectedTime, setSelectedTime] = useState<string | null>(null)
-  const [monthOverride, setMonthOverride] = useState<string | null>(null)
+  const [chosen, setChosen] = useState<SlotPick | null>(null)
   const [simulated, setSimulated] = useState<ReadonlySet<string>>(new Set())
   const [demoDone, setDemoDone] = useState(false)
-  const timesRef = useRef<HTMLDivElement>(null)
-  const summaryRef = useRef<HTMLDivElement>(null)
+  const finishRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     setNow(new Date())
   }, [])
 
-  const todayKey = pragueDayKey(now)
   const days = buildBookingDays(data, now).map((day): BookingDay => {
     if (simulated.size === 0) return day
     const slots = day.slots.map((slot) =>
@@ -151,315 +44,143 @@ export default function BookingCalendar({ data, generatedAt, demo = false }: Boo
     )
     return { ...day, slots, freeCount: slots.filter((slot) => slot.available).length }
   })
-  const dayMap = new Map(days.map((day) => [day.key, day]))
+
+  // The chosen time counts only while the calendar still offers it.
+  const isOffered = days.some(
+    (day) => day.key === chosen?.day && day.slots.some((slot) => slot.time === chosen.time && slot.available),
+  )
+  const pick = isOffered ? chosen : null
 
   const service = siteContent.services.items.find((item) => item.name === selectedService) ?? null
-  const durationMinutes = service ? parseDurationMinutes(service.duration) : null
+  const serviceMeta = service ? [service.price, service.duration].filter(Boolean).map(applyCzechNbsp).join(', ') : ''
 
-  const whatsappCtaMessage = selectedService
-    ? siteContent.floatingButtons.whatsappSelectedServiceMessage.replace('{service}', selectedService)
-    : siteContent.floatingButtons.whatsappDefaultMessage
-  const whatsappCtaUrl = `https://wa.me/${siteContent.brand.phoneDigits}?text=${encodeURIComponent(whatsappCtaMessage)}`
-
-  const getSlotWhatsAppUrl = (dayKey: string, time: string) => {
-    const date = formatDayShort(dayKey)
-    const message = selectedService
-      ? copy.whatsappServiceTemplate
-          .replace('{service}', selectedService)
-          .replace('{date}', date)
-          .replace('{time}', time)
-      : copy.whatsappDefaultTemplate.replace('{date}', date).replace('{time}', time)
-
-    return `https://wa.me/${siteContent.brand.phoneDigits}?text=${encodeURIComponent(message)}`
-  }
-
-  if (days.length === 0) {
-    return (
-      <section id='booking' aria-labelledby='booking-heading' className='py-[var(--spacing-s6)]'>
-        <div className={cn(CONTENT_SHELL, 'flex flex-col gap-[var(--spacing-s4)]')}>
-          <SectionIntro id='booking-heading' title={copy.heading} subtitle={copy.subtitle} />
-
-          <div className='bg-paper border-line reveal-soft grid gap-[var(--spacing-s4)] rounded-(--radius-lg) border p-[clamp(1.25rem,0.6rem+2.6vw,3rem)] min-[62rem]:grid-cols-[1.2fr_1fr]'>
-            <div className='grid content-start gap-[var(--spacing-s2)]'>
-              <ServiceSelect />
-              <p className='text-ink text-[length:var(--text-fluid-1)]'>{applyCzechNbsp(copy.unavailableMessage)}</p>
-              <p>{applyCzechNbsp(copy.unavailableHelp)}</p>
-              <a
-                href={whatsappCtaUrl}
-                target='_blank'
-                rel='noopener noreferrer'
-                className={cn(PRIMARY_BUTTON, 'justify-self-start')}
-              >
-                {applyCzechNbsp(copy.whatsappCta)}
-              </a>
-            </div>
-            <GoodToKnow />
-          </div>
-        </div>
-      </section>
-    )
-  }
-
-  const firstDay = days[0].key
-  const lastDay = days[days.length - 1].key
-  const minMonth = monthKeyOf(todayKey < firstDay ? todayKey : firstDay)
-  const maxMonth = monthKeyOf(lastDay)
-  const month = monthOverride ?? monthKeyOf(firstFreeDay(days)?.key ?? firstDay)
-
-  const nextFree = firstFreeDay(days)
-  const nextFreeTime = nextFree?.slots.find((slot) => slot.available)?.time
-
-  const activeDay = selectedDay ? (dayMap.get(selectedDay) ?? null) : null
-  const activeSlotValid = Boolean(
-    activeDay && selectedTime && activeDay.slots.some((slot) => slot.time === selectedTime && slot.available),
-  )
-  const time = activeSlotValid ? selectedTime : null
-
-  const chooseDay = (key: string) => {
-    setSelectedDay(key)
-    setSelectedTime(null)
+  const pickSlot = (slot: SlotPick) => {
+    setChosen(slot)
     setDemoDone(false)
+    // One-handed on a phone the last step sits below the times: bring it into view once a time is picked.
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    // Wait a frame so the slot panel has rendered before it is brought into view (mobile: it sits below the grid).
-    requestAnimationFrame(() =>
-      timesRef.current?.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' }),
+    window.requestAnimationFrame(() =>
+      finishRef.current?.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' }),
     )
-  }
-
-  // One-handed on a phone the summary and CTA sit below the slot list: bring them into view once a time is picked.
-  const revealSummary = () => {
-    if (!window.matchMedia('(max-width: 61.99rem)').matches) return
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    requestAnimationFrame(() =>
-      summaryRef.current?.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' }),
-    )
-  }
-
-  const chooseNextFree = () => {
-    if (!nextFree || !nextFreeTime) return
-    setMonthOverride(monthKeyOf(nextFree.key))
-    setSelectedDay(nextFree.key)
-    setSelectedTime(nextFreeTime)
-    setDemoDone(false)
   }
 
   const simulateBooking = () => {
-    if (!selectedDay || !time) return
-    setSimulated((previous) => new Set(previous).add(`${selectedDay}T${time}`))
-    setSelectedTime(null)
+    if (!pick) return
+    setSimulated((previous) => new Set(previous).add(`${pick.day}T${pick.time}`))
+    setChosen(null)
     setDemoDone(true)
   }
 
-  return (
-    <section id='booking' aria-labelledby='booking-heading' className='py-[var(--spacing-s6)]'>
-      <div className={cn(CONTENT_SHELL, 'flex flex-col gap-[var(--spacing-s4)]')}>
-        <SectionIntro id='booking-heading' title={copy.heading} subtitle={copy.subtitle} description={copy.intro} />
+  const reservationUrl = ({ day, time }: SlotPick) =>
+    whatsappUrl(
+      (selectedService
+        ? copy.whatsappServiceTemplate.replace('{service}', selectedService)
+        : copy.whatsappDefaultTemplate
+      )
+        .replace('{date}', formatDayShort(day))
+        .replace('{time}', time),
+    )
 
+  const prompt = demoDone ? copy.demoDone : selectedService ? copy.promptTime : copy.promptAll
+
+  return (
+    <section id='booking' className='book' aria-labelledby='booking-heading'>
+      <div className='ribbon' data-parallax='50' data-sideways aria-hidden='true'>
+        <svg viewBox='0 0 600 160' preserveAspectRatio='xMaxYMid meet' fill='none'>
+          <path d='M20 112C110 116 168 50 268 54S408 128 488 100S568 30 640 22' opacity='.35' />
+          <path d='M44 122C128 122 178 66 270 68S404 136 492 110S572 44 640 36' opacity='.8' />
+          <path d='M82 130C150 126 194 82 274 82S404 144 498 120S578 58 640 50' opacity='.45' />
+        </svg>
+      </div>
+
+      <div className='in'>
+        <h2 id='booking-heading'>{applyCzechNbsp(copy.heading)}</h2>
+        <p className='intro'>{applyCzechNbsp(copy.intro)}</p>
         {demo ? (
-          <p
-            role='note'
-            data-demo-calendar='true'
-            className='border-sage/40 text-body bg-paper/60 m-0 max-w-3xl rounded-(--radius-md) border border-dashed px-4 py-3 text-[length:var(--text-fluid--1)]'
-          >
+          <p className='intro' role='note' data-demo-calendar='true'>
             {applyCzechNbsp(copy.demoNotice)}
           </p>
         ) : null}
 
-        <div
-          data-booking-card
-          className='bg-paper border-line shadow-soft reveal-soft grid gap-[var(--spacing-s5)] rounded-(--radius-lg) border p-[clamp(1rem,0.4rem+2.6vw,3rem)] min-[62rem]:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] min-[62rem]:gap-[var(--spacing-s6)]'
-        >
-          <div className='grid min-w-0 content-start gap-[var(--spacing-s4)]'>
-            <ServiceSelect />
-
-            <div>
-              <StepLabel no={2} state={activeDay ? 'done' : 'active'}>
-                {copy.steps.day}
-              </StepLabel>
-              {nextFree && nextFreeTime ? (
-                <button
-                  type='button'
-                  onClick={chooseNextFree}
-                  className='border-brand/40 bg-brand-soft text-ink hover:bg-surface-alt mb-3 inline-flex min-h-11 flex-wrap items-center gap-x-2 rounded-full border px-4 py-2 text-left text-[length:var(--text-fluid--1)] leading-snug transition-colors duration-260 ease-(--ease-soft)'
-                >
-                  {copy.nextFreeLabel}:{' '}
-                  <b className='text-ink font-medium'>
-                    {applyCzechNbsp(`${formatDayLong(nextFree.key)} v ${nextFreeTime}`)}
-                  </b>
-                  <span aria-hidden='true' className='text-brand font-medium'>
-                    {copy.nextFreeAction} →
-                  </span>
-                </button>
-              ) : null}
-              <MonthGrid
-                month={month}
-                onMonthChange={setMonthOverride}
-                minMonth={minMonth}
-                maxMonth={maxMonth}
-                days={dayMap}
-                todayKey={todayKey}
-                selectedDay={selectedDay}
-                onSelectDay={chooseDay}
-              />
+        <div className='card'>
+          <div className='step'>
+            <h3 className='lab' id='booking-service-label'>
+              {applyCzechNbsp(copy.serviceStep)}
+            </h3>
+            <div className='pick'>
+              <ServicePicker labelId='booking-service-label' />
+              <p className='meta' aria-live='polite'>
+                <span key={serviceMeta} className='fresh'>
+                  {serviceMeta}
+                </span>
+              </p>
             </div>
           </div>
 
-          <div className='grid min-w-0 content-start gap-[var(--spacing-s4)]'>
-            <div ref={timesRef} className='scroll-mt-24'>
-              <StepLabel no={3} state={time ? 'done' : activeDay ? 'active' : 'pending'}>
-                {copy.steps.time}
-              </StepLabel>
+          {days.length > 0 ? (
+            <>
+              <DayStrip days={days} pick={pick} onPick={pickSlot} />
 
-              <div aria-live='polite' data-testid='booking-times'>
-                {activeDay ? (
-                  <>
-                    <p className='text-ink mb-3 text-[length:var(--text-fluid-1)] leading-tight font-[360]'>
-                      {applyCzechNbsp(formatDayLong(activeDay.key))}
-                      <span className='text-muted-ink ml-2 text-[length:var(--text-fluid--1)] font-normal'>
-                        {activeDay.freeCount > 0 ? pluralFreeSlots(activeDay.freeCount) : copy.legendFull}
+              <div ref={finishRef} className='step finish' data-testid='booking-summary'>
+                <div>
+                  <h3 className='lab'>{applyCzechNbsp(copy.bookStep)}</h3>
+                  <p className='sum' aria-live='polite'>
+                    {pick ? (
+                      <span key={`${pick.day}T${pick.time}`} className='fresh'>
+                        <b>{applyCzechNbsp(`${dayTitle(pick.day)} v ${pick.time}`)}</b>
+                        <span className='meta'>{applyCzechNbsp(selectedService ?? copy.serviceLater)}</span>
                       </span>
-                    </p>
-
-                    {activeDay.freeCount === 0 ? (
-                      <p className='text-body mb-3 text-[length:var(--text-fluid--1)]'>{copy.dayFullyBooked}</p>
-                    ) : null}
-
-                    <ul className='m-0 grid list-none grid-cols-3 gap-2 p-0 sm:grid-cols-4'>
-                      {activeDay.slots.map((slot) => {
-                        const isSelected = time === slot.time
-
-                        return (
-                          <li key={slot.time} className='flex'>
-                            {slot.available ? (
-                              <button
-                                type='button'
-                                aria-pressed={isSelected}
-                                onClick={() => {
-                                  setSelectedTime(slot.time)
-                                  setDemoDone(false)
-                                  revealSummary()
-                                }}
-                                className={cn(
-                                  'min-h-11 w-full rounded-full border px-3 text-[length:var(--text-fluid--1)] leading-none tabular-nums transition-[background-color,color,border-color] duration-260 ease-(--ease-soft)',
-                                  isSelected
-                                    ? 'border-brand bg-brand text-on-brand gap-1.5 font-medium'
-                                    : 'border-ink/45 bg-paper text-ink hover:bg-surface-alt hover:border-ink/70 font-medium',
-                                  'inline-flex items-center justify-center',
-                                )}
-                              >
-                                {isSelected ? (
-                                  <Check aria-hidden='true' className='h-3.5 w-3.5' strokeWidth={3} />
-                                ) : null}
-                                {slot.time}
-                              </button>
-                            ) : (
-                              <span
-                                aria-disabled='true'
-                                className='text-slot-unavailable bg-surface-alt/50 flex min-h-11 w-full items-center justify-center rounded-full px-3 text-[length:var(--text-fluid--1)] leading-none tabular-nums line-through decoration-1'
-                              >
-                                {slot.time}
-                                <span className='sr-only'> {copy.slotBusy}</span>
-                              </span>
-                            )}
-                          </li>
-                        )
-                      })}
-                    </ul>
-                    {activeDay.slots.some((slot) => !slot.available) ? (
-                      <p aria-hidden='true' className='text-muted-ink mt-3 mb-0 text-[0.8125rem]'>
-                        {copy.slotLegend}
-                      </p>
-                    ) : null}
-                  </>
-                ) : (
-                  <p className='text-muted-ink border-line m-0 rounded-(--radius-md) border border-dashed px-4 py-5 text-[length:var(--text-fluid--1)]'>
-                    {copy.pickDayHint}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            <div
-              ref={summaryRef}
-              aria-live='polite'
-              data-testid='booking-summary'
-              className={cn(
-                'bg-surface border-line scroll-mb-24 rounded-(--radius-md) border p-[clamp(1.1rem,0.8rem+1vw,1.6rem)] transition-colors duration-260',
-                activeDay && time && 'border-brand/60',
-              )}
-            >
-              <h3 className='text-ink mb-3 text-[length:var(--text-fluid-1)]'>{copy.summaryHeading}</h3>
-
-              {activeDay && time ? (
-                <dl className='m-0 grid grid-cols-[auto_1fr] gap-x-5 gap-y-2 text-[length:var(--text-fluid--1)]'>
-                  <dt className='text-muted-ink'>{copy.summaryService}</dt>
-                  <dd className='text-ink m-0'>{applyCzechNbsp(service?.name ?? copy.summaryNoService)}</dd>
-
-                  <dt className='text-muted-ink'>{copy.summaryWhen}</dt>
-                  <dd className='text-ink m-0'>
-                    {applyCzechNbsp(
-                      `${formatDayLong(activeDay.key)}, ${time}${durationMinutes ? `–${addMinutesToTime(time, durationMinutes)}` : ''}`,
+                    ) : (
+                      <span key={prompt} className='fresh'>
+                        {applyCzechNbsp(prompt)}
+                      </span>
                     )}
-                  </dd>
+                  </p>
+                </div>
 
-                  {service?.duration ? (
-                    <>
-                      <dt className='text-muted-ink'>{copy.summaryLength}</dt>
-                      <dd className='text-ink m-0'>{service.duration}</dd>
-                    </>
-                  ) : null}
-
-                  {service ? (
-                    <>
-                      <dt className='text-muted-ink'>{copy.summaryPrice}</dt>
-                      <dd className='text-ink m-0'>{applyCzechNbsp(service.price)}</dd>
-                    </>
-                  ) : null}
-                </dl>
-              ) : (
-                <p className='text-muted-ink m-0 text-[length:var(--text-fluid--1)]'>
-                  {demoDone ? copy.demoDone : copy.summaryEmpty}
-                </p>
-              )}
-
-              <div className='mt-4 grid justify-items-start gap-3'>
-                {activeDay && time ? (
-                  demo ? (
-                    <button type='button' onClick={simulateBooking} className={PRIMARY_BUTTON}>
-                      {copy.demoCta}
-                    </button>
-                  ) : (
-                    <a
-                      href={getSlotWhatsAppUrl(activeDay.key, time)}
-                      target='_blank'
-                      rel='noopener noreferrer'
-                      className={PRIMARY_BUTTON}
-                    >
-                      {applyCzechNbsp(copy.whatsappCta)}
-                    </a>
-                  )
-                ) : (
-                  <button type='button' disabled className={PRIMARY_BUTTON}>
+                {!pick ? (
+                  <button type='button' className='btn' disabled>
                     {applyCzechNbsp(copy.whatsappCta)}
                   </button>
-                )}
-                <p className='text-muted-ink m-0 max-w-[40ch] text-[0.8125rem] leading-snug'>
-                  {applyCzechNbsp(copy.summaryNote)}{' '}
-                  <a href={whatsappCtaUrl} target='_blank' rel='noopener noreferrer' className='link-wipe text-body'>
-                    {applyCzechNbsp(copy.flexibilityNote)}
+                ) : demo ? (
+                  <button type='button' className='btn' onClick={simulateBooking}>
+                    {copy.demoCta}
+                  </button>
+                ) : (
+                  <a className='btn' href={reservationUrl(pick)} target='_blank' rel='noopener noreferrer'>
+                    {applyCzechNbsp(copy.whatsappCta)}
                   </a>
-                </p>
+                )}
               </div>
+            </>
+          ) : (
+            <div className='step finish' data-testid='booking-summary'>
+              <p className='sum'>
+                <b>{applyCzechNbsp(copy.unavailableMessage)}</b>
+                <span className='meta'>{applyCzechNbsp(copy.unavailableHelp)}</span>
+              </p>
+              <a
+                className='btn'
+                href={whatsappUrl(
+                  selectedService
+                    ? copy.whatsappNoCalendarService.replace('{service}', selectedService)
+                    : copy.whatsappNoCalendar,
+                )}
+                target='_blank'
+                rel='noopener noreferrer'
+              >
+                {applyCzechNbsp(copy.whatsappCta)}
+              </a>
             </div>
-          </div>
+          )}
         </div>
 
-        <GoodToKnow />
+        <ul className='know'>
+          {copy.goodToKnow.map((item) => (
+            <li key={item}>{applyCzechNbsp(item)}</li>
+          ))}
+        </ul>
       </div>
     </section>
   )
-}
-
-function firstFreeDay(days: BookingDay[]) {
-  return days.find((day) => day.freeCount > 0)
 }

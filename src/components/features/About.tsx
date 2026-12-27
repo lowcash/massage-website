@@ -1,112 +1,48 @@
-import type { ReactNode } from 'react'
+import Image from 'next/image'
 
 import { siteContent } from '@/lib/content'
 import { applyCzechNbsp, bindTail } from '@/lib/typography'
-import { cn } from '@/lib/utils'
 
-import AboutPortrait from '@/src/components/features/AboutPortrait'
-import { CONTENT_SHELL } from '@/src/components/layout/content-shell'
-import CountUpValue from '@/src/components/shared/CountUpValue'
-import { SectionIntro } from '@/src/components/shared/SectionIntro'
+import portraitImage from '@/src/assets/portrait.webp'
+import { Print } from '@/src/components/shared/Print'
 
-const ABOUT_PARAGRAPH_EMPHASIS = [
-  'vykouzlit druhým na tváři úsměv',
-  'zapomněli na každodenní starosti',
-  'jedinečné bytosti',
+const { about, brand } = siteContent
+
+const CREDENTIALS = [
+  { ...about.education, className: 'edu' },
+  { ...about.practice, className: 'work' },
 ]
-
-const ABOUT_CREDENTIAL_EMPHASIS: Record<string, string> = {
-  'Magisterské studium ošetřovatelství na VŠZaSP sv. Alžbety v Bratislavě': 'Magisterské studium ošetřovatelství',
-  'Specializace v oboru geriatrie': 'geriatrie',
-  'Dlouholetý masér pro zdravotnictví a terapeut': 'Dlouholetý masér',
-  'Zajišťuji zdravotní dozor a první pomoc na akcích': 'zdravotní dozor a první pomoc',
-  'Zkušenosti se zařízeními sociální a zdravotní péče': 'sociální a zdravotní péče',
-  'Učitelka zdravotnických předmětů': 'Učitelka',
-  'Lektor v sociální sféře': 'Lektor',
-}
-
-function renderEmphasizedText(text: string, emphasis?: string): ReactNode {
-  if (!emphasis || !text.includes(emphasis)) {
-    return applyCzechNbsp(text)
-  }
-
-  const [before, ...afterParts] = text.split(emphasis)
-  const after = afterParts.join(emphasis)
-
-  return (
-    <>
-      {applyCzechNbsp(before)}
-      <strong className='text-ink font-medium'>{applyCzechNbsp(emphasis)}</strong>
-      {applyCzechNbsp(after)}
-    </>
-  )
-}
 
 export default function About() {
   return (
-    <section id='about' className='py-[var(--spacing-s6)]'>
-      <div
-        className={cn(
-          CONTENT_SHELL,
-          'grid items-start gap-[var(--spacing-s5)] min-[56rem]:grid-cols-[0.8fr_1.2fr] min-[56rem]:gap-[var(--spacing-s6)]',
-        )}
-      >
-        {/* Offset tint block sits behind the portrait; sticky on wide screens. */}
-        <div className='reveal-media max-w-[26rem] min-[56rem]:sticky min-[56rem]:top-[calc(var(--navigation-offset)+2rem)]'>
-          <AboutPortrait />
+    <section id='about' className='me' aria-labelledby='about-heading'>
+      <div className='in grid-12'>
+        <div className='say'>
+          <h2 id='about-heading'>{applyCzechNbsp(about.heading)}</h2>
+          <p className='who'>
+            <b>{applyCzechNbsp(brand.therapistName)}</b>, {applyCzechNbsp(about.role)}
+            <span>{about.experience}</span>
+          </p>
+          <p className='aside'>{applyCzechNbsp(about.text)}</p>
         </div>
 
-        <div className='grid gap-[var(--spacing-s3)]'>
-          <SectionIntro id='about-heading' title={siteContent.about.heading} subtitle={siteContent.about.subtitle} />
+        {/* The candle cut suits this portrait as well; the two never meet on one screen. */}
+        <Print cut='candle' className='portrait' data-reveal>
+          <Image src={portraitImage} alt={about.portraitAlt} sizes='460px' />
+        </Print>
 
-          <div className='reveal-soft flex flex-col gap-1'>
-            <h3 className='text-ink text-[length:var(--text-fluid-2)]'>
-              {applyCzechNbsp(siteContent.brand.therapistName)}
-            </h3>
-            <p className='text-muted-ink text-[length:var(--text-fluid--1)] tracking-[0.14em] uppercase'>
-              {applyCzechNbsp(siteContent.about.role)}
-            </p>
-          </div>
-
-          <div className='reveal-soft text-body flex flex-col gap-4'>
-            {siteContent.about.paragraphs.map((paragraph, index) => (
-              <p key={paragraph}>{renderEmphasizedText(paragraph, ABOUT_PARAGRAPH_EMPHASIS[index])}</p>
-            ))}
-          </div>
-
-          <div className='reveal-soft border-line grid grid-cols-3 gap-[var(--spacing-s2)] border-y py-[var(--spacing-s3)]'>
-            {siteContent.about.stats.map((stat) => (
-              <div key={stat.id}>
-                <p className='font-display text-ink text-[length:var(--text-fluid-3)] leading-none font-[300] whitespace-nowrap [font-variant-numeric:lining-nums] [font-variation-settings:"SOFT"_100,"opsz"_144]'>
-                  <CountUpValue value={stat.value} suffix={stat.suffix} />
-                </p>
-                <p className='text-muted-ink mt-1.5 text-[length:var(--text-fluid--1)] leading-snug'>
-                  {applyCzechNbsp(stat.label)}
-                </p>
-              </div>
-            ))}
-          </div>
-
-          <details className='reveal-soft group border-line rounded-(--radius-md) border px-5 py-4'>
-            <summary className='text-ink flex min-h-8 cursor-pointer list-none items-center justify-between font-medium [&::-webkit-details-marker]:hidden'>
-              {siteContent.about.credentialsHeading}
-              <span
-                aria-hidden='true'
-                className='font-display text-brand text-2xl leading-none transition-transform duration-480 ease-(--ease-soft) group-open:rotate-45'
-              >
-                +
-              </span>
-            </summary>
-            <ul className='text-body mt-3.5 grid list-disc gap-2 pl-5 text-[length:var(--text-fluid--1)]'>
-              {siteContent.about.credentials.map((credential) => (
-                <li key={credential}>{renderEmphasizedText(credential, ABOUT_CREDENTIAL_EMPHASIS[credential])}</li>
-              ))}
-            </ul>
-          </details>
-
-          <p className='reveal-soft font-dancing text-brand text-[length:var(--text-fluid-1)] leading-tight text-balance'>
-            {bindTail(applyCzechNbsp(siteContent.about.closingLine))}
-          </p>
+        <div className='creds grid-12'>
+          <h3>{applyCzechNbsp(about.credentialsHeading)}</h3>
+          {CREDENTIALS.map((group) => (
+            <div key={group.heading} className={`group-card ${group.className}`}>
+              <h4>{group.heading}</h4>
+              <ul>
+                {group.items.map((item) => (
+                  <li key={item}>{bindTail(applyCzechNbsp(item))}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
       </div>
     </section>

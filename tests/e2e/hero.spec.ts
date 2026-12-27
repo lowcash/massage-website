@@ -5,13 +5,32 @@ test.describe('Hero (redesign)', () => {
     await page.goto('/')
   })
 
-  test('hero shows headline, lead sentence, photo and both calls to action without a scroll cue', async ({ page }) => {
-    await expect(page.locator('#hero h1')).toBeVisible()
-    await expect(page.locator('#hero')).toContainText('Uvolnění ztuhlých svalů, regenerace po sportu')
-    await expect(page.locator('#hero img').first()).toBeVisible()
+  test('shows headline, lead sentence, both photographs, both calls to action and the scroll cue', async ({ page }) => {
+    await expect(page.locator('#hero h1')).toHaveText(/Masážní salon v\sHodoníně/)
+    await expect(page.locator('#hero')).toContainText('Dotek, který uleví')
+    await expect(page.locator('#hero img')).toHaveCount(2)
     await expect(page.locator('#hero a[href="#services"]')).toBeVisible()
     await expect(page.locator('#hero a[href="#booking"]')).toBeVisible()
-    await expect(page.locator('#hero a[href="#services"] svg')).toHaveCount(0)
+
+    const cue = page.getByRole('link', { name: 'Posuňte dolů' })
+    await expect(cue).toBeVisible()
+    await page.evaluate(() => window.scrollTo(0, 300))
+    await expect(cue).toHaveCount(0)
+  })
+
+  test('the first screen fits without covering the scroll cue', async ({ page }) => {
+    const gap = await page.evaluate(() => {
+      const cue = document.querySelector('.cue')!
+      if (cue.classList.contains('side')) return 0
+      const lowest = Math.max(
+        ...Array.from(
+          document.querySelectorAll('#hero .lead, #hero .collage'),
+          (el) => el.getBoundingClientRect().bottom,
+        ),
+      )
+      return cue.getBoundingClientRect().top - lowest
+    })
+    expect(gap).toBeGreaterThanOrEqual(0)
   })
 
   test('LCP image and headline carry no animation or transform', async ({ page }) => {

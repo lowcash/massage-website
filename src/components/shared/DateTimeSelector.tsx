@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 
-import { PlusCircle, Trash2, Undo2 } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { formatDateTime } from '@/lib/utils'
@@ -38,20 +37,16 @@ export default function DateTimeSelector({ data }: DateTimeSelectorProps) {
   const [selectedDay, setSelectedDay] = useState(() => initialDay(data))
   const [query, setQuery] = useState('')
 
-  const announceChange = (message: string, previousList: CalendarItem[], icon: React.ReactNode) => {
+  const announceChange = (message: string, previousList: CalendarItem[]) => {
     toast.success(message, {
       id: CHANGE_TOAST_ID,
-      icon,
       duration: UNDO_VISIBLE_MS,
       action: {
         label: 'Vrátit zpět',
         onClick: async () => {
           const restored = await handleRestore(previousList)
           if (restored) {
-            toast.success('Poslední změna byla vrácena zpět.', {
-              id: CHANGE_TOAST_ID,
-              icon: <Undo2 className='h-5 w-5' />,
-            })
+            toast.success('Poslední změna byla vrácena zpět.', { id: CHANGE_TOAST_ID })
           } else {
             toast.error(saveFailedMessage, { id: CHANGE_TOAST_ID })
           }
@@ -68,11 +63,7 @@ export default function DateTimeSelector({ data }: DateTimeSelectorProps) {
       return false
     }
     if (result.success && result.date && result.previousList) {
-      announceChange(
-        `Termín ${formatDateTime(result.date)} byl přidán.`,
-        result.previousList,
-        <PlusCircle className='h-5 w-5' />,
-      )
+      announceChange(`Termín ${formatDateTime(result.date)} byl přidán.`, result.previousList)
       return true
     }
     toast.error('saveFailed' in result && result.saveFailed ? saveFailedMessage : 'Tento termín už existuje.')
@@ -88,7 +79,6 @@ export default function DateTimeSelector({ data }: DateTimeSelectorProps) {
           ? `Termín ${formatDateTime(result.date)} je nově rezervovaný.`
           : `Rezervace termínu ${formatDateTime(result.date)} byla zrušena, termín je opět volný.`,
         result.previousList,
-        <PlusCircle className='h-5 w-5' />,
       )
     } else {
       toast.error(saveFailedMessage)
@@ -99,19 +89,15 @@ export default function DateTimeSelector({ data }: DateTimeSelectorProps) {
     const result = await handleRemoveAt(index)
 
     if (result.success && result.date && result.previousList) {
-      announceChange(
-        `Termín ${formatDateTime(result.date)} byl smazán.`,
-        result.previousList,
-        <Trash2 className='h-5 w-5' />,
-      )
+      announceChange(`Termín ${formatDateTime(result.date)} byl smazán.`, result.previousList)
     } else if ('saveFailed' in result && result.saveFailed) {
       toast.error(saveFailedMessage)
     }
   }
 
   return (
-    <div className='grid items-start gap-6 lg:grid-cols-[22rem_1fr]'>
-      <section aria-label='Kalendář' className='border-line bg-paper shadow-soft rounded-3xl border p-5'>
+    <div className='cols'>
+      <section aria-label='Kalendář' className='cut card'>
         <MonthCalendar
           items={list}
           selectedDay={selectedDay}
@@ -122,7 +108,7 @@ export default function DateTimeSelector({ data }: DateTimeSelectorProps) {
         />
       </section>
 
-      <section className='border-line bg-paper shadow-soft rounded-3xl border p-5'>
+      <section aria-label='Termíny' className='cut card'>
         <CalendarList
           items={list}
           selectedDay={selectedDay}

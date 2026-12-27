@@ -1,6 +1,11 @@
 import { expect, test } from '@playwright/test'
 
-const SECTIONS = ['services', 'vouchers', 'about', 'studio', 'booking', 'contact'] as const
+import { chooseFirstService, servicePicker } from './helpers/booking'
+
+const SECTIONS = ['services', 'booking', 'about', 'vouchers', 'contact'] as const
+
+const menuButton = (page: import('@playwright/test').Page) => page.locator('button[aria-controls="site-nav"]')
+const menuLinks = (page: import('@playwright/test').Page) => page.locator('#site-nav a:not(.extra)')
 
 const getScrollTargetSelector = (sectionId: (typeof SECTIONS)[number]) => `#${sectionId}`
 
@@ -40,102 +45,51 @@ test.describe('Mobile menu', () => {
     await gotoHome(page)
   })
 
-  test('opens when hamburger is clicked', async ({ page }) => {
-    const hamburger = page.getByRole('button', { name: /otevřít navigaci/i })
-    await expect(hamburger).toBeVisible()
-    await hamburger.click()
+  test('the button opens and closes the menu and says so', async ({ page }) => {
+    const button = menuButton(page)
+    await expect(page.locator('#site-nav')).toBeHidden()
 
-    const aside = page.locator("aside[role='dialog']")
-    await expect(aside).toBeVisible()
+    await button.click()
+    await expect(button).toHaveAttribute('aria-expanded', 'true')
+    await expect(button).toHaveText('Zavřít')
+    await expect(page.locator('#site-nav')).toBeVisible()
+    await expect(page.locator('#site-nav').getByRole('link', { name: 'Vybrat termín' })).toBeVisible()
+
+    await button.click()
+    await expect(button).toHaveText('Menu')
+    await expect(page.locator('#site-nav')).toBeHidden()
   })
 
-  test('closes when X button is clicked', async ({ page }) => {
-    const hamburger = page.getByRole('button', { name: /otevřít navigaci/i })
-    await hamburger.click()
+  test('Escape closes the menu and returns the focus, a press outside closes it too', async ({ page }) => {
+    await menuButton(page).click()
+    await page.keyboard.press('Escape')
+    await expect(page.locator('#site-nav')).toBeHidden()
+    await expect(menuButton(page)).toBeFocused()
 
-    const aside = page.locator("aside[role='dialog']")
-    await expect(aside).toBeVisible()
-
-    const closeButton = page.getByRole('button', { name: /zavřít navigaci/i })
-    await closeButton.click()
-    await page.waitForTimeout(400)
-    await expect(aside).toHaveClass(/translate-x-full/)
-    await expect(aside).toHaveAttribute('inert', '')
-  })
-
-  test('closes when backdrop is clicked', async ({ page }) => {
-    const hamburger = page.getByRole('button', { name: /otevřít navigaci/i })
-    await hamburger.click()
-
-    const aside = page.locator("aside[role='dialog']")
-    await expect(aside).toBeVisible()
-
-    await page.mouse.click(20, 400)
-    await page.waitForTimeout(400)
-    await expect(aside).toHaveClass(/translate-x-full/)
-    await expect(aside).toHaveAttribute('inert', '')
+    await menuButton(page).click()
+    await expect(page.locator('#site-nav')).toBeVisible()
+    await page.mouse.click(20, 800)
+    await expect(page.locator('#site-nav')).toBeHidden()
   })
 
   test('nav link inside menu scrolls to section and closes menu', async ({ page }) => {
-    const hamburger = page.getByRole('button', { name: /otevřít navigaci/i })
-    await hamburger.click()
+    await menuButton(page).click()
+    await menuLinks(page).first().click()
 
-    const aside = page.locator("aside[role='dialog']")
-    await expect(aside).toBeVisible()
-
-    const firstNavButton = aside.locator('nav a').first()
-    await firstNavButton.click()
-    await page.waitForTimeout(600)
-
-    await expect(aside).toHaveClass(/translate-x-full/)
-    await expect(aside).toHaveAttribute('inert', '')
-
+    await expect(page.locator('#site-nav')).toBeHidden()
     await expectSectionAlignedUnderHeader(page, getScrollTargetSelector('services'))
-  })
-
-  test('open menu mid-page does not force Kontakt active', async ({ page }) => {
-    await page.evaluate(() => {
-      const section = document.getElementById('services')
-      const header = document.querySelector('header') as HTMLElement | null
-      if (!section || !header) return
-      const offset = header.getBoundingClientRect().height
-      const top = section.getBoundingClientRect().top + window.scrollY - offset + 4
-      window.scrollTo({ top: Math.max(0, top), left: 0, behavior: 'instant' })
-    })
-
-    await expect
-      .poll(async () => page.locator("aside[role='dialog'] nav a").nth(0).getAttribute('aria-current'), {
-        timeout: 3000,
-      })
-      .toBe('location')
-
-    await page.getByRole('button', { name: /otevřít navigaci/i }).click()
-    const aside = page.locator("aside[role='dialog']")
-    await expect(aside).toBeVisible()
-
-    await expect(aside.locator('nav a').nth(0)).toHaveAttribute('aria-current', 'location')
-    await expect(aside.locator('nav a').nth(5)).not.toHaveAttribute('aria-current', 'location')
   })
 
   test('menu link scrolls from current position not from page top', async ({ page }) => {
     await page.evaluate(() => {
-      const section = document.getElementById('about')
-      const header = document.querySelector('header') as HTMLElement | null
-      if (!section || !header) return
-      const offset = header.getBoundingClientRect().height
-      const top = section.getBoundingClientRect().top + window.scrollY - offset + 4
-      window.scrollTo({ top: Math.max(0, top), left: 0, behavior: 'instant' })
+      const top = document.getElementById('about')!.getBoundingClientRect().top + window.scrollY
+      window.scrollTo({ top: top - 60, left: 0, behavior: 'instant' })
     })
-
     const startY = await page.evaluate(() => window.scrollY)
     expect(startY).toBeGreaterThan(200)
 
-    await page.getByRole('button', { name: /otevřít navigaci/i }).click()
-    const aside = page.locator("aside[role='dialog']")
-    await expect(aside).toBeVisible()
-
-    // Studio is after About — should animate from the mid-page offset, not restart at 0.
-    await aside.locator('nav a').nth(3).click()
+    await menuButton(page).click()
+    await menuLinks(page).nth(SECTIONS.indexOf('vouchers')).click()
 
     const minYDuringScroll = await page.evaluate(async () => {
       let minY = window.scrollY
@@ -148,23 +102,15 @@ test.describe('Mobile menu', () => {
     })
 
     expect(minYDuringScroll).toBeGreaterThan(startY * 0.5)
-    await expectSectionAlignedUnderHeader(page, getScrollTargetSelector('studio'))
+    await expectSectionAlignedUnderHeader(page, getScrollTargetSelector('vouchers'))
   })
 
-  test('service card click scrolls to #booking with selected service badge on mobile', async ({ page }) => {
-    const serviceRow = page.locator('#services li').first()
-    const serviceCard = serviceRow.locator('button')
-    // Wait for the dynamically-imported Services chunk to be fully hydrated
-    await expect(serviceCard).toBeAttached({ timeout: 10000 })
-    await serviceCard.scrollIntoViewIfNeeded()
-    await expect(serviceCard).toBeVisible()
-
-    const serviceName = (await serviceRow.locator('h3').textContent())?.trim()
-    await serviceCard.click()
+  test('service card click scrolls to #booking with that service chosen on mobile', async ({ page }) => {
+    const serviceName = await chooseFirstService(page)
 
     await expect(page).toHaveURL(/#booking$/)
     await expectSectionAlignedUnderHeader(page, getScrollTargetSelector('booking'))
-    await expect(page.locator('#booking select')).toHaveValue((serviceName ?? '').replaceAll('\u00a0', ' '))
+    await expect(servicePicker(page)).toHaveText(serviceName)
   })
 
   test('mobile navigation offset variable stays in expected range', async ({ page }) => {
@@ -182,12 +128,12 @@ test.describe('Mobile menu', () => {
       return { barHeight, resolvedOffset }
     })
 
-    expect(offset.barHeight).toBe(70)
-    expect(offset.resolvedOffset).toBe(70)
+    expect(offset.barHeight).toBe(64)
+    expect(offset.resolvedOffset).toBe(64)
   })
 
   test('active nav highlight syncs during scroll on mobile', async ({ page }) => {
-    const mobileNavButtons = page.locator("aside[role='dialog'] nav a")
+    const mobileNavButtons = menuLinks(page)
     await expect(mobileNavButtons.first()).toBeAttached()
 
     for (const sectionId of SECTIONS) {
@@ -215,28 +161,12 @@ test.describe('Mobile menu', () => {
   })
 
   test('clicked mobile link stays highlighted as active section', async ({ page }) => {
-    const hamburger = page.getByRole('button', { name: /otevřít navigaci/i })
-
-    for (const sectionId of SECTIONS) {
-      const sectionIndex = SECTIONS.indexOf(sectionId)
-
-      await hamburger.click()
-      const aside = page.locator("aside[role='dialog']")
-      await expect(aside).toBeVisible()
-
-      const navButton = aside.locator('nav a').nth(sectionIndex)
-      await navButton.click()
-
-      await expect(aside).toHaveClass(/translate-x-full/)
+    for (const [index, sectionId] of SECTIONS.entries()) {
+      await menuButton(page).click()
+      await menuLinks(page).nth(index).click()
+      await expect(page.locator('#site-nav')).toBeHidden()
       await expectSectionAlignedUnderHeader(page, getScrollTargetSelector(sectionId))
-
-      await hamburger.click()
-      await expect(aside).toBeVisible()
-      await expect(aside.locator('nav a').nth(sectionIndex)).toHaveAttribute('aria-current', 'location')
-
-      const closeButton = page.getByRole('button', { name: /zavřít navigaci/i })
-      await closeButton.click()
-      await expect(aside).toHaveClass(/translate-x-full/)
+      await expect(menuLinks(page).nth(index)).toHaveAttribute('aria-current', 'location')
     }
   })
 })

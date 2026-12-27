@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { chooseFirstFreeSlot, chooseFirstService, plain } from './helpers/booking'
+import { chooseFirstFreeSlot, chooseFirstService, plain, servicePicker } from './helpers/booking'
 
 test.describe('Booking flow', () => {
   test.beforeEach(async ({ page }) => {
@@ -11,7 +11,7 @@ test.describe('Booking flow', () => {
 
   test('service, day and time end in a WhatsApp reservation link with all three', async ({ page }) => {
     const serviceName = await chooseFirstService(page)
-    await expect(page.locator('#booking select')).toHaveValue(serviceName)
+    await expect(servicePicker(page)).toHaveText(serviceName)
 
     const { time } = await chooseFirstFreeSlot(page)
 

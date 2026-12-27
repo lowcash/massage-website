@@ -1,4 +1,4 @@
-import type { CalendarSlot } from '@/src/components/features/Calendar'
+import type { CalendarSlot } from '@/src/components/features/BookingCalendar'
 import CleanUrl from '@/src/components/features/admin/CleanUrl'
 import { filterFutureCalendarItems } from '@/src/components/features/admin/utils/calendar'
 import DateTimeSelector from '@/src/components/shared/DateTimeSelector'
@@ -31,16 +31,13 @@ export default async function Admin() {
   )
 
   return (
-    <main
-      id='main-content'
-      className='mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-6 px-4 py-6 md:px-6 md:py-10'
-    >
+    <main id='main-content'>
       <CleanUrl />
 
-      <header className='flex items-center justify-between gap-4'>
+      <header>
         <div>
-          <p className='text-brand text-xs tracking-[0.22em] uppercase'>Administrace</p>
-          <h1 className='font-display text-ink text-4xl'>Správa termínů</h1>
+          <p className='eyebrow'>Administrace</p>
+          <h1>Správa termínů</h1>
         </div>
         <SignOut />
       </header>

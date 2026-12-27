@@ -4,6 +4,8 @@ interface NavigationItem {
   id: string
   label: string
   href: string
+  /** Section ids that light this item up in the menu. */
+  covers: string[]
 }
 
 export type ServiceCategory = 'relax' | 'therapy' | 'family'
@@ -15,13 +17,6 @@ export interface ServiceItem {
   description: string
   duration: string
   price: string
-}
-
-interface AboutStat {
-  id: string
-  value: number
-  suffix: string
-  label: string
 }
 
 const servicesItems: ServiceItem[] = [
@@ -144,10 +139,12 @@ const servicesItems: ServiceItem[] = [
   },
 ]
 
+/** Page order. The active section, the URL hash and the menu mark all follow it. */
+export const PAGE_SECTIONS = ['hero', 'services', 'studio', 'booking', 'about', 'vouchers', 'contact'] as const
+
 export const siteContent = {
   brand: {
     name: SITE_IDENTITY.name,
-    subtitle: 'Masáže v Hodoníně',
     therapistName: PRACTITIONER.name,
     phone: BUSINESS.phoneDisplay,
     phoneDigits: BUSINESS.phoneE164.replace('+', ''),
@@ -160,37 +157,34 @@ export const siteContent = {
     mapsEmbed: BUSINESS.mapsEmbed,
   },
   navigation: {
-    // Short visible label (tooltip of the first section dot), like the other section names.
-    homeLabel: 'Úvod',
-    // Accessible name of the logo button: starts with its visible text so voice control can use it.
-    homeAriaLabel: `${SITE_IDENTITY.name} – úvodní sekce`,
-    openMenuAriaLabel: 'Otevřít navigaci',
-    closeMenuAriaLabel: 'Zavřít navigaci',
-    bookCta: 'Rezervovat',
-    footerNavLabel: 'Navigace',
+    logoAlt: `${SITE_IDENTITY.name} – masáže a terapie těla`,
+    navLabel: 'Hlavní',
+    openMenu: 'Menu',
+    closeMenu: 'Zavřít',
+    bookCta: 'Vybrat termín',
+    scrollTopLabel: 'Zpět nahoru',
     items: [
-      { id: 'services', label: 'Služby', href: '#services' },
-      { id: 'vouchers', label: 'Poukazy', href: '#vouchers' },
-      { id: 'about', label: 'O mně', href: '#about' },
-      { id: 'studio', label: 'Studio', href: '#studio' },
-      { id: 'booking', label: 'Termíny', href: '#booking' },
-      { id: 'contact', label: 'Kontakt', href: '#contact' },
+      // The studio photographs belong to the services, so the mark does not blink out there.
+      { id: 'services', label: 'Služby', href: '#services', covers: ['services', 'studio'] },
+      { id: 'booking', label: 'Termíny', href: '#booking', covers: ['booking'] },
+      { id: 'about', label: 'O mně', href: '#about', covers: ['about'] },
+      { id: 'vouchers', label: 'Poukazy', href: '#vouchers', covers: ['vouchers'] },
+      { id: 'contact', label: 'Kontakt', href: '#contact', covers: ['contact'] },
     ] as NavigationItem[],
   },
   hero: {
-    title: 'Dotek, který uleví a obnoví.',
-    lead: 'Uvolnění ztuhlých svalů, regenerace po sportu a hluboká relaxace mysli.',
-    cta: 'Vyberte si masáž',
-    secondaryCta: 'Volné termíny',
-    imageAlt: 'Masážní studio Pohlazení po těle a duši',
-    scrollIndicatorAriaLabel: 'Posunout na další sekci',
+    title: 'Masážní salon v Hodoníně',
+    lead: 'Dotek, který uleví a obnoví.',
+    cta: 'Vybrat termín',
+    secondaryCta: 'Služby a ceny',
+    towelAlt: 'Srolovaný oranžový ručník',
+    candleAlt: 'Zapálená svíčka a dřevěný andílek',
+    scrollCue: 'Posuňte dolů',
   },
   services: {
     heading: 'Jak Vám mohu pomoci?',
-    subtitle: 'Široká nabídka masáží pro Vaše tělo i mysl',
-    intro:
-      'Nabízím širokou škálu masáží a terapií přizpůsobených Vašim individuálním potřebám pro dosažení harmonie těla i mysli.',
-    selectHint: 'Klepnutím na službu přejdete rovnou na výběr volného termínu.',
+    selectCta: 'Vybrat termín',
+    question: 'Ráda zodpovím všechny Vaše dotazy.',
     groups: [
       { id: 'therapy', title: 'Terapeutické ošetření' },
       { id: 'relax', title: 'Relaxace a regenerace' },
@@ -198,154 +192,116 @@ export const siteContent = {
     ] as { id: ServiceCategory; title: string }[],
     items: servicesItems,
   },
-  vouchers: {
-    heading: 'Dárkové poukazy',
-    subtitle: 'Darujte radost z uvolnění',
-    description: 'Darujte svým blízkým chvíle plné relaxace a pohody. Ideální dárek pro každou příležitost.',
-    benefits: [
-      'Libovolná hodnota poukazu',
-      'Flexibilní použití na všechny služby',
-      'Okamžitá objednávka přes WhatsApp',
-    ],
-    cta: 'Objednat dárkový poukaz',
-    whatsappMessage: 'Dobrý den, mám zájem o dárkový poukaz.',
-    imageAlt: 'Dárkové poukazy',
-  },
-  about: {
-    heading: 'O mně',
-    subtitle: 'Terapeutka s dlouholetou zkušeností',
-    role: 'Terapeutka a masérka',
-    paragraphs: [
-      'Jsem mladá žena s chutí žít život naplno. Cítím, že mým posláním je vykouzlit druhým na tváři úsměv.',
-      'Ráda bych, abyste se mnou zapomněli na každodenní starosti a užili si chvíli určenou jen a jen Vám.',
-      'Ke každému člověku se snažím přistupovat jako k jedinečné bytosti.',
-    ],
-    stats: [
-      { id: 'years', value: 16, suffix: '+', label: 'let zkušeností' },
-      { id: 'clients', value: 1500, suffix: '+', label: 'spokojených klientů' },
-      { id: 'massages', value: servicesItems.length, suffix: '', label: 'druhů masáží' },
-    ] as AboutStat[],
-    credentialsHeading: 'Vzdělání a praxe',
-    credentials: [
-      'Magisterské studium ošetřovatelství na VŠZaSP sv. Alžbety v Bratislavě',
-      'Specializace v oboru geriatrie',
-      'Dlouholetý masér pro zdravotnictví a terapeut',
-      'Zajišťuji zdravotní dozor a první pomoc na akcích',
-      'Zkušenosti se zařízeními sociální a zdravotní péče',
-      'Učitelka zdravotnických předmětů',
-      'Lektor v sociální sféře',
-    ],
-    closingLine: 'Těším se na Vaši návštěvu.',
-  },
   studio: {
-    heading: 'Naše studio',
-    subtitle: 'Autentické zázemí, kde si odpočinete',
-    carouselAriaLabel: 'galerii studia',
+    heading: 'Autentické zázemí, kde si odpočinete.',
+    lightboxLabel: 'Fotografie ze studia',
+    enlarge: 'Zvětšit fotografii',
+    close: 'Zavřít',
+    previous: 'Předchozí fotografie',
+    next: 'Další fotografie',
     images: [
       {
-        id: 'studio-1',
-        alt: 'Interiér studia – detail',
+        id: 'table',
+        alt: 'Masážní lehátko s ručníky ve studiu, na zdi certifikáty a obraz anděla',
+        caption: 'Tělo si lehne.',
       },
-      {
-        id: 'studio-2',
-        alt: 'Interiér studia – prostor',
-      },
-      {
-        id: 'studio-3',
-        alt: 'Interiér studia – atmosféra',
-      },
+      { id: 'chair', alt: 'Masážní křeslo a lehátko s růžovým ručníkem', caption: 'Šíje povolí.' },
+      { id: 'oils', alt: 'Masážní oleje na poličce: levandulový a kokosový', caption: 'A duše pookřeje.' },
     ],
   },
   calendar: {
     heading: 'Volné termíny',
-    subtitle: 'Rezervace',
-    intro: 'Vyberte si termín, který Vám vyhovuje, a rezervujte si masáž přes WhatsApp.',
-    selectedServiceLabel: 'Vybraná služba',
-    steps: {
-      service: 'Služba',
-      day: 'Den',
-      time: 'Čas',
-    },
-    serviceSelectLabel: 'Vyberte službu',
-    serviceNone: 'Zatím nevybráno',
-    serviceOptional: 'Službu můžete vybrat i později, domluvíme se přes WhatsApp.',
-    monthNavLabel: 'Měsíc',
-    prevMonth: 'Předchozí měsíc',
-    nextMonth: 'Další měsíc',
-    gridLabel: 'Kalendář volných termínů',
-    gridHint: 'Šipkami se pohybujete po dnech, Enter vybere den.',
-    legendFree: 'volné termíny',
-    legendFull: 'obsazeno',
-    legendNone: 'bez termínů',
-    nextFreeLabel: 'Nejbližší volný termín',
-    timesHeading: 'Volné časy',
-    pickDayHint: 'Vyberte den v kalendáři, zobrazí se volné časy.',
-    dayFullyBooked: 'Tento den je již obsazený. Zkuste prosím jiný den.',
-    dayNoSlots: 'V tento den nejsou vypsané žádné termíny.',
-    slotBusy: 'obsazeno',
-    slotLegend: 'Přeškrtnuté časy jsou už obsazené.',
-    nextFreeAction: 'Vybrat',
-    summaryHeading: 'Vaše rezervace',
-    summaryService: 'Služba',
-    summaryWhen: 'Termín',
-    summaryLength: 'Délka',
-    summaryPrice: 'Cena',
-    summaryEmpty: 'Vyberte den a čas, zde se zobrazí shrnutí.',
-    summaryNoService: 'Dle domluvy',
-    summaryNote: 'Rezervaci dokončíte zprávou přes WhatsApp, nic se neodesílá automaticky.',
-    emptyCalendarHint: 'Pro rezervaci mě, prosím, kontaktujte přímo.',
+    intro: 'Termíny jsou flexibilní a ráda je přizpůsobím Vašim možnostem.',
     demoNotice: 'Ukázková data pro náhled. Termíny jsou vymyšlené a rezervace se nikam neodesílá.',
     demoDone: 'Ukázková rezervace uložena jen v tomto okně. Nic se neodeslalo.',
     demoCta: 'Vyzkoušet rezervaci',
+    serviceStep: '1. Služba',
+    dayStep: '2. Den a čas',
+    bookStep: '3. Rezervace',
+    servicePlaceholder: 'Vyberte službu',
+    previousDays: 'Dřívější dny',
+    nextDays: 'Další dny',
+    slotBusy: 'obsazeno',
+    promptAll: 'Vyberte službu, den a čas.',
+    promptTime: 'Zbývá vybrat den a čas.',
+    serviceLater: 'Službu domluvíme přes WhatsApp.',
     unavailableMessage: 'Kalendář není aktuálně dostupný.',
     unavailableHelp: 'Pro rezervaci mě, prosím, kontaktujte přímo.',
-    carouselAriaLabel: 'termíny',
     dayNames: ['Pondělí', 'Úterý', 'Středa', 'Čtvrtek', 'Pátek', 'Sobota', 'Neděle'],
     whatsappDefaultTemplate: 'Dobrý den, chtěl(a) bych si rezervovat masáž na {date} v čase {time}.',
     whatsappServiceTemplate: 'Dobrý den, mám zájem o: {service}\n\nRezervace na {date} v {time}',
-    flexibilityNote: 'Termíny jsou flexibilní a ráda je přizpůsobím Vašim možnostem.',
+    whatsappNoCalendar:
+      'Dobrý den, chtěl(a) bych se informovat o masáži.\n\nMoje jméno: [Vyplňte prosím]\nTelefon: [Vyplňte prosím]',
+    whatsappNoCalendarService:
+      'Dobrý den, mám zájem o: {service}\n\nMoje jméno: [Vyplňte prosím]\nTelefon: [Vyplňte prosím]',
     whatsappCta: 'Rezervovat přes WhatsApp',
-    goodToKnow: {
-      heading: 'Dobré vědět',
+    goodToKnow: [
+      'Termín lze zrušit či změnit nejpozději 24 hodin předem.',
+      'Pokud se neomluvíte včas, budu Vám termín účtovat při další návštěvě.',
+      'Přijďte, prosím, včas – zpoždění se odečítá z času masáže.',
+    ],
+  },
+  about: {
+    heading: 'Ke každému přistupuji jako k jedinečné bytosti.',
+    role: 'terapeutka a masérka',
+    // Bound by hand: the number stays with its noun.
+    experience: 'Více než 16\u00a0let zkušeností a\u00a01\u00a0500\u00a0spokojených\u00a0klientů.',
+    text: 'Ráda bych, abyste se mnou zapomněli na každodenní starosti a užili si chvíli určenou jen a jen Vám.',
+    portraitAlt: `${PRACTITIONER.name} s rukama na dece masážního lehátka`,
+    credentialsHeading: 'Vzdělání a praxe',
+    education: {
+      heading: 'Vzdělání',
       items: [
-        'Termín lze zrušit či změnit nejpozději 24 hodin předem.',
-        'Pokud se neomluvíte včas, budu Vám termín účtovat při další návštěvě.',
-        'Přijďte, prosím, včas – zpoždění se odečítá z času masáže.',
+        'Magisterské studium ošetřovatelství na VŠZaSP sv. Alžbety v Bratislavě',
+        'Specializace v oboru geriatrie',
+      ],
+    },
+    practice: {
+      heading: 'Praxe',
+      items: [
+        'Dlouholetá masérka pro zdravotnictví a terapeutka',
+        'Učitelka zdravotnických předmětů',
+        'Lektorka v sociální sféře',
+        'Zkušenosti se zařízeními sociální a zdravotní péče',
+        'Zajišťuji zdravotní dozor a první pomoc na akcích',
       ],
     },
   },
+  vouchers: {
+    heading: 'Dárkové poukazy',
+    description:
+      'Darujte svým blízkým chvíle plné relaxace a pohody. Hodnotu poukazu si zvolíte sami a využít jej lze na všechny služby.',
+    cta: 'Objednat dárkový poukaz',
+    whatsappMessage: 'Dobrý den, mám zájem o dárkový poukaz.',
+    imageAlt: 'Tištěný dárkový poukaz salonu',
+  },
   contact: {
-    heading: 'Kontaktujte mě',
-    subtitle: 'Ráda zodpovím všechny Vaše dotazy',
-    cards: {
-      phoneLabel: 'Telefon',
-      emailLabel: 'e-mail',
-      addressLabel: 'Adresa',
-      openingHoursLabel: 'Otevírací doba',
-    },
+    heading: 'Těším se na Vaši návštěvu.',
+    contactHeading: 'Kontakt',
+    whatsappCta: 'Napsat na WhatsApp',
+    whatsappMessage: 'Dobrý den, chtěl(a) bych se informovat o masáži.',
+    openingHoursHeading: 'Otevírací doba',
     openingHours: [
       { day: 'Po–Pá', hours: '15:00–21:00' },
-      { day: 'So', hours: 'Dle objednání' },
-      { day: 'Ne', hours: 'Zavřeno' },
+      { day: 'So', hours: 'dle objednání' },
+      { day: 'Ne', hours: 'zavřeno' },
     ],
-    mapTitle: 'Pohlazení po těle a duši – mapa',
+    openInMaps: 'Otevřít v mapách',
+    showMap: 'Zobrazit mapu',
+    mapNote: 'Mapu načte Google až po kliknutí.',
+    mapTitle: 'Mapa: Pohlazení po těle a duši, Hodonín',
+    doorAlt: 'Vstup do studia: dveře, věšák a přezůvky',
   },
   footer: {
     cityLabel: 'Hodonín',
-    description: 'Masáže a terapie těla',
     icoLabel: 'IČO',
     ico: BUSINESS.ico,
-    rights: 'Všechna práva vyhrazena.',
     analyticsDisclosure: 'Anonymní statistiky návštěvnosti, bez cookies.',
-    facebookAriaLabel: 'Facebook',
-    instagramAriaLabel: 'Instagram',
-  },
-  floatingButtons: {
-    whatsappDefaultMessage:
-      'Dobrý den, chtěl(a) bych se informovat o masáži.\n\nMoje jméno: [Vyplňte prosím]\nTelefon: [Vyplňte prosím]',
-    whatsappSelectedServiceMessage:
-      'Dobrý den, mám zájem o: {service}\n\nMoje jméno: [Vyplňte prosím]\nTelefon: [Vyplňte prosím]',
-    whatsappAriaLabel: 'Kontaktujte mě na WhatsApp',
-    scrollTopLabel: 'Zpět nahoru',
+    facebook: 'Facebook',
+    instagram: 'Instagram',
   },
 }
+
+/** WhatsApp chat with the salon, the message prefilled. */
+export const whatsappUrl = (message: string) =>
+  `https://wa.me/${siteContent.brand.phoneDigits}?text=${encodeURIComponent(message)}`

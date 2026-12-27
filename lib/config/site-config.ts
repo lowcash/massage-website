@@ -89,7 +89,7 @@ const SITE_CONFIG = {
     category: 'health',
     language: 'cs',
     locale: 'cs_CZ',
-    themeColor: '#f6edeb',
+    themeColor: '#ffffff',
   },
   practitioner: {
     name: 'Mgr. Radka Šebestová',

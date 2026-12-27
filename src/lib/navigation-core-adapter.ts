@@ -7,8 +7,8 @@ import {
   shouldWriteSectionUrl,
 } from '@/packages/navigation-core'
 
-const MOBILE_NAVIGATION_OFFSET = 70
-const DESKTOP_NAVIGATION_OFFSET = 70
+const MOBILE_NAVIGATION_OFFSET = 64
+const DESKTOP_NAVIGATION_OFFSET = 76
 const HERO_SECTION_ID = 'hero'
 
 function getCurrentUrl() {
@@ -71,7 +71,7 @@ function getNavigationOffset() {
 
   return Number.isFinite(parsedOffset)
     ? parsedOffset
-    : window.matchMedia('(min-width: 768px)').matches
+    : window.matchMedia('(min-width: 761px)').matches
       ? DESKTOP_NAVIGATION_OFFSET
       : MOBILE_NAVIGATION_OFFSET
 }

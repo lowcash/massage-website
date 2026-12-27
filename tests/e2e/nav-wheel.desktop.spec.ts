@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test'
 
 // The desktop navbar marks the section in view while the mouse wheel moves down the page.
-const ORDER = ['#services', '#vouchers', '#about', '#studio', '#booking', '#contact']
+// The studio photographs count as part of the services.
+const ORDER = ['#services', '#booking', '#about', '#vouchers', '#contact']
 
 test('desktop nav marks every section while wheeling down at 1280x800', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
@@ -9,7 +10,7 @@ test('desktop nav marks every section while wheeling down at 1280x800', async ({
   await expect(page.locator('h1').first()).toBeVisible()
   await page.mouse.move(640, 400)
 
-  const links = page.locator('header .hidden.lg\\:flex a')
+  const links = page.locator('#site-nav a:not(.extra)')
   const current = () =>
     links.evaluateAll((els) =>
       els

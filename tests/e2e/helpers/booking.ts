@@ -3,37 +3,34 @@ import { type Page, expect } from '@playwright/test'
 /** Display text binds words with non-breaking spaces; WhatsApp messages and option values use plain spaces. */
 export const plain = (text: string | null) => (text ?? '').replaceAll(' ', ' ').trim()
 
-/** Picks the first service row, returns its plain name. */
-export async function chooseFirstService(page: Page) {
-  const row = page.locator('#services li').first()
-  const button = row.locator('button')
-  await expect(button).toBeAttached({ timeout: 10000 })
-  await button.scrollIntoViewIfNeeded()
-  await expect(button).toBeVisible()
+/** The service picker (select-only combobox); its text is the chosen service. */
+export const servicePicker = (page: Page) => page.locator('#booking').getByRole('combobox')
 
-  const name = plain(await row.locator('h3').textContent())
-  // The row is server-rendered before it hydrates; a click in that window does nothing, so retry until it lands.
+export const freeTimes = (page: Page) => page.getByTestId('booking-days').locator('button')
+
+/** Picks the first service card, returns its plain name. */
+export async function chooseFirstService(page: Page) {
+  const card = page.locator('#services li').first()
+  const link = card.getByRole('link')
+  await link.scrollIntoViewIfNeeded()
+
+  const name = plain(await card.locator('h4').textContent())
+  // The card is server-rendered before it hydrates; a click in that window only jumps, so retry until it lands.
   await expect(async () => {
-    await button.click()
-    await expect(page.locator('#booking select')).toHaveValue(name, { timeout: 1000 })
+    await link.click()
+    await expect(servicePicker(page)).toHaveText(name, { timeout: 1000 })
   }).toPass({ timeout: 10000 })
   return name
 }
 
-/** Clicks the first selectable day and the first free time; returns what was chosen. */
+/** Clicks the first free time; returns its accessible name ("Pondělí 28. 12. v 15:00") and the time. */
 export async function chooseFirstFreeSlot(page: Page) {
-  const day = page.locator('#booking [data-day]:not([aria-disabled="true"])').first()
-  await day.scrollIntoViewIfNeeded()
-  await expect(day).toBeVisible()
-  const dayLabel = (await day.getAttribute('aria-label')) ?? ''
-  await day.click()
-  await expect(day).toHaveAttribute('aria-pressed', 'true')
-
-  const slot = page.locator('#booking [data-testid="booking-times"] button').first()
-  await expect(slot).toBeVisible()
+  const slot = freeTimes(page).first()
+  await slot.scrollIntoViewIfNeeded()
+  const label = plain(await slot.getAttribute('aria-label'))
   const time = plain(await slot.textContent())
   await slot.click()
   await expect(slot).toHaveAttribute('aria-pressed', 'true')
 
-  return { dayLabel, time }
+  return { label, time }
 }

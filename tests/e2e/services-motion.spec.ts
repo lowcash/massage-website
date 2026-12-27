@@ -19,8 +19,7 @@ test.describe('Service cards — motion regression', () => {
       services?.scrollIntoView({ behavior: 'instant' })
     })
 
-    // Transition lives on the content grid, not the overlay hit-target button.
-    const card = page.locator('#services li > div').first()
+    const card = page.locator('#services li').first()
     await expect(card).toBeVisible()
 
     const transitionProperty = await card.evaluate((el) => getComputedStyle(el).transitionProperty)
@@ -34,7 +33,7 @@ test.describe('Service cards — motion regression', () => {
       document.getElementById('services')?.scrollIntoView({ behavior: 'instant' })
     })
 
-    const card = page.locator('#services li > div').first()
+    const card = page.locator('#services li').first()
     await expect(card).toBeVisible()
 
     const durationMs = await card.evaluate((el) => {
@@ -51,7 +50,7 @@ test.describe('Service cards — motion regression', () => {
       document.getElementById('services')?.scrollIntoView({ behavior: 'instant' })
     })
 
-    await page.waitForTimeout(1200)
+    await page.waitForTimeout(2500)
 
     const cards = page.locator('#services li')
     const count = await cards.count()

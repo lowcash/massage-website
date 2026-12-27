@@ -1,25 +1,20 @@
-import dynamic from 'next/dynamic'
-
 import { isDemoCalendarEnabled } from '@/lib/demo-calendar'
 
-import type { CalendarSlot } from '@/src/components/features/Calendar'
+import About from '@/src/components/features/About'
+import BookingCalendar, { type CalendarSlot } from '@/src/components/features/BookingCalendar'
+import Contact from '@/src/components/features/Contact'
+import GiftVouchers from '@/src/components/features/GiftVouchers'
 import Hero from '@/src/components/features/Hero'
+import Services from '@/src/components/features/Services'
+import Studio from '@/src/components/features/Studio'
+import Footer from '@/src/components/layout/Footer'
 import Navigation from '@/src/components/layout/Navigation'
+import ScrollCue from '@/src/components/layout/ScrollCue'
+import PageMotion from '@/src/components/shared/PageMotion'
 
 import { getCalendar } from '@/app/actions/calendar'
 
-// Below-fold sections — loaded asynchronously after hero renders
-const Services = dynamic(() => import('@/src/components/features/Services'))
-const GiftVouchers = dynamic(() => import('@/src/components/features/GiftVouchers'))
-const About = dynamic(() => import('@/src/components/features/About'))
-const Gallery = dynamic(() => import('@/src/components/features/Gallery'))
-const Calendar = dynamic(() => import('@/src/components/features/Calendar'))
-const Contact = dynamic(() => import('@/src/components/features/Contact'))
-const Footer = dynamic(() => import('@/src/components/layout/Footer'))
-
-const SectionDots = dynamic(() => import('@/src/components/layout/SectionDots'))
-const ScrollToTop = dynamic(() => import('@/src/components/layout/ScrollToTop'))
-const WhatsAppButton = dynamic(() => import('@/src/components/shared/WhatsAppButton'))
+import './site.css'
 
 export const revalidate = 60
 
@@ -33,22 +28,22 @@ export default async function Page() {
     ? rawData.filter((slot): slot is CalendarSlot => slot !== null)
     : []
 
+  // Section order is mirrored in PAGE_SECTIONS (lib/content.ts).
   return (
     <>
       <Navigation />
       <main id='main-content'>
-        <Hero calendarData={calendarData} />
+        <Hero />
         <Services />
-        <GiftVouchers />
+        <Studio />
+        <BookingCalendar data={calendarData} generatedAt={new Date().toISOString()} demo={isDemoCalendarEnabled()} />
         <About />
-        <Gallery />
-        <Calendar data={calendarData} generatedAt={new Date().toISOString()} demo={isDemoCalendarEnabled()} />
+        <GiftVouchers />
         <Contact />
       </main>
       <Footer />
-      <SectionDots />
-      <ScrollToTop />
-      <WhatsAppButton />
+      <ScrollCue />
+      <PageMotion />
     </>
   )
 }

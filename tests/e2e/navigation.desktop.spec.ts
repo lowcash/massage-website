@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test'
 
-const SECTIONS = ['services', 'vouchers', 'about', 'studio', 'booking', 'contact'] as const
+import { chooseFirstService, servicePicker } from './helpers/booking'
+
+const SECTIONS = ['services', 'booking', 'about', 'vouchers', 'contact'] as const
 
 const getScrollTargetSelector = (sectionId: (typeof SECTIONS)[number]) => `#${sectionId}`
 
@@ -41,13 +43,13 @@ test.describe('Desktop navigation', () => {
 
   for (const sectionId of SECTIONS) {
     test(`nav link scrolls to #${sectionId}`, async ({ page }) => {
-      const desktopNav = page.locator('header .hidden.lg\\:flex')
+      const desktopNav = page.locator('#site-nav')
       await expect(desktopNav).toBeVisible()
 
-      const btn = desktopNav.locator('a').filter({ hasText: new RegExp(sectionId, 'i') })
-      const btnCount = await desktopNav.locator('a').count()
+      const btn = desktopNav.locator('a:not(.extra)').filter({ hasText: new RegExp(sectionId, 'i') })
+      const btnCount = await desktopNav.locator('a:not(.extra)').count()
       const sectionIndex = SECTIONS.indexOf(sectionId)
-      const targetBtn = sectionIndex < btnCount ? desktopNav.locator('a').nth(sectionIndex) : btn
+      const targetBtn = sectionIndex < btnCount ? desktopNav.locator('a:not(.extra)').nth(sectionIndex) : btn
 
       await targetBtn.click()
       // Smooth scroll to #contact (and other far sections) can exceed a fixed 1s wait on CI.
@@ -57,10 +59,10 @@ test.describe('Desktop navigation', () => {
   }
 
   test('clicking vouchers marks vouchers as active section', async ({ page }) => {
-    const desktopNav = page.locator('header .hidden.lg\\:flex')
+    const desktopNav = page.locator('#site-nav')
     await expect(desktopNav).toBeVisible()
 
-    const vouchersButton = desktopNav.locator('a').nth(SECTIONS.indexOf('vouchers'))
+    const vouchersButton = desktopNav.locator('a:not(.extra)').nth(SECTIONS.indexOf('vouchers'))
     await vouchersButton.click()
 
     await expect.poll(async () => vouchersButton.getAttribute('aria-current'), { timeout: 8000 }).toBe('location')
@@ -83,12 +85,12 @@ test.describe('Desktop navigation', () => {
       return { barHeight, resolvedOffset }
     })
 
-    expect(offset.barHeight).toBe(70)
-    expect(offset.resolvedOffset).toBe(70)
+    expect(offset.barHeight).toBe(76)
+    expect(offset.resolvedOffset).toBe(76)
   })
 
   test('hero CTA button scrolls to #services', async ({ page }) => {
-    const cta = page.getByRole('link', { name: 'Vyberte si masáž' })
+    const cta = page.getByRole('link', { name: 'Služby a ceny' })
     await expect(cta).toBeVisible()
     await cta.click()
 
@@ -111,78 +113,25 @@ test.describe('Desktop navigation', () => {
     expect(overlapsHeader).toBe(false)
   })
 
-  test('service card click scrolls to #booking with selected service badge', async ({ page }) => {
-    const serviceRow = page.locator('#services li').first()
-    const serviceCard = serviceRow.locator('button')
-    // Wait for the dynamically-imported Services chunk to be fully hydrated
-    await expect(serviceCard).toBeAttached({ timeout: 10000 })
-    await serviceCard.scrollIntoViewIfNeeded()
-    await expect(serviceCard).toBeVisible()
-
-    const serviceName = (await serviceRow.locator('h3').textContent())?.trim()
-    const plainName = (serviceName ?? '').replaceAll('\u00a0', ' ')
-    await serviceCard.click()
+  test('service card click scrolls to #booking with that service chosen', async ({ page }) => {
+    const serviceName = await chooseFirstService(page)
 
     await expect(page).toHaveURL(/#booking$/)
     await expectSectionAlignedUnderHeader(page, getScrollTargetSelector('booking'))
-    await expect(page.locator('#booking select')).toHaveValue(plainName)
+    await expect(servicePicker(page)).toHaveText(serviceName)
   })
 
-  test('gallery overlay is above navigation and floating controls when lightbox is open', async ({ page }) => {
-    const desktopNav = page.locator('header .hidden.lg\\:flex')
-    await expect(desktopNav).toBeVisible()
-
-    await desktopNav.locator('a').nth(SECTIONS.indexOf('about')).click()
-
-    await expect(page.locator('#about')).toBeInViewport({ ratio: 0.1 })
-
-    const topPointIsHeader = await page.evaluate(() => {
-      const element = document.elementFromPoint(window.innerWidth / 2, 20)
-      return Boolean(element?.closest('header'))
+  test('the studio photographs keep the services link marked', async ({ page }) => {
+    await page.evaluate(() => {
+      const top = document.getElementById('studio')!.getBoundingClientRect().top + window.scrollY
+      window.scrollTo(0, top - 70)
     })
-    expect(topPointIsHeader).toBe(true)
-
-    await desktopNav.locator('a').nth(SECTIONS.indexOf('studio')).click()
-
-    await expect(page.locator('#studio')).toBeInViewport({ ratio: 0.1 })
-
-    const galleryTrigger = page.locator('button[aria-label^="Zobrazit fotografii"]:visible').first()
-    await expect(galleryTrigger).toBeVisible()
-    await galleryTrigger.click()
-
-    const dialog = page.getByRole('dialog', { name: 'Náhled fotografie' })
-    await expect(dialog).toBeVisible()
-
-    const zIndexValues = await page.evaluate(() => {
-      const header = document.querySelector('header')
-      const modal = document.querySelector('[role="dialog"][aria-label="Náhled fotografie"]')
-      const scrollTopButton = document.querySelector('[aria-label="Zpět nahoru"]')
-      const whatsappButton = document.querySelector('[aria-label="Kontaktujte mě na WhatsApp"]')
-
-      const toNumber = (element: Element | null) => {
-        if (!element) {
-          return 0
-        }
-
-        const parsed = Number.parseInt(getComputedStyle(element).zIndex || '0', 10)
-        return Number.isFinite(parsed) ? parsed : 0
-      }
-
-      return {
-        header: toNumber(header),
-        modal: toNumber(modal),
-        scrollTop: toNumber(scrollTopButton),
-        whatsapp: toNumber(whatsappButton),
-      }
-    })
-
-    expect(zIndexValues.modal).toBeGreaterThan(zIndexValues.header)
-    expect(zIndexValues.modal).toBeGreaterThan(zIndexValues.scrollTop)
-    expect(zIndexValues.modal).toBeGreaterThan(zIndexValues.whatsapp)
+    await expect.poll(() => page.evaluate(() => window.location.hash), { timeout: 3000 }).toBe('#studio')
+    await expect(page.locator('#site-nav a[aria-current]')).toHaveAttribute('href', '#services')
   })
 
   test('active nav updates correctly during manual scroll', async ({ page }) => {
-    const desktopNavButtons = page.locator('header .hidden.lg\\:flex a')
+    const desktopNavButtons = page.locator('#site-nav a:not(.extra)')
     await expect(desktopNavButtons.first()).toBeVisible()
 
     for (const sectionId of SECTIONS) {

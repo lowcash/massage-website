@@ -1,15 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import {
-  addMinutesToTime,
-  addMonthsToKey,
-  buildBookingDays,
-  formatDayLong,
-  monthWeeks,
-  parseDurationMinutes,
-  pluralFreeSlots,
-  weekdayOfKey,
-} from '../../lib/booking-days'
+import { buildBookingDays, formatDayCard, formatDayShort, weekdayOfKey } from '../../lib/booking-days'
 
 // Monday 2026-11-16 12:00 Prague (11:00 UTC)
 const NOW = new Date('2026-11-16T11:00:00Z')
@@ -58,36 +49,14 @@ describe('buildBookingDays', () => {
   })
 })
 
-describe('month helpers', () => {
-  it('builds Monday-first weeks padded with nulls', () => {
-    const weeks = monthWeeks('2026-11')
-    expect(weeks.every((week) => week.length === 7)).toBe(true)
-    expect(weeks[0][6]).toBe('2026-11-01') // 1 November 2026 is a Sunday
-    expect(weeks[0].slice(0, 6).every((cell) => cell === null)).toBe(true)
-    expect(weeks.flat().filter(Boolean)).toHaveLength(30)
-  })
-
-  it('computes weekdays and month arithmetic across year ends', () => {
+describe('day formatting', () => {
+  it('computes weekdays', () => {
     expect(weekdayOfKey('2026-11-16')).toBe(0)
     expect(weekdayOfKey('2026-11-22')).toBe(6)
-    expect(addMonthsToKey('2026-12', 1)).toBe('2027-01')
-    expect(addMonthsToKey('2026-01', -1)).toBe('2025-12')
-  })
-})
-
-describe('Czech formatting and durations', () => {
-  it('formats long days', () => {
-    expect(formatDayLong('2026-11-16')).toBe('pondělí 16. listopadu')
   })
 
-  it('pluralises free slots', () => {
-    expect([1, 3, 5].map(pluralFreeSlots)).toEqual(['1 volný termín', '3 volné termíny', '5 volných termínů'])
-  })
-
-  it('parses service durations and computes end times', () => {
-    expect(parseDurationMinutes('50 min')).toBe(50)
-    expect(parseDurationMinutes('')).toBeNull()
-    expect(addMinutesToTime('19:30', 60)).toBe('20:30')
-    expect(addMinutesToTime('23:30', 60)).toBe('00:30')
+  it('formats the day for the card and for the WhatsApp message', () => {
+    expect(formatDayCard('2026-11-06')).toBe('6.\u00a011.')
+    expect(formatDayShort('2026-11-06')).toBe('6.11.')
   })
 })
