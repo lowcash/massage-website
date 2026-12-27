@@ -60,3 +60,67 @@ test.describe('Studio photographs', () => {
     }
   })
 })
+
+// The large images are requested at quality 90, the thumbnails in the page are not.
+const isLargePhoto = (url: URL) => url.pathname === '/_next/image' && url.searchParams.get('q') === '90'
+
+const controlBoxes = async (page: Page) =>
+  Promise.all(
+    ['Zavřít', 'Předchozí fotografie', 'Další fotografie'].map((name) =>
+      dialogOf(page).getByRole('button', { name }).boundingBox(),
+    ),
+  )
+
+for (const [label, viewport] of [
+  ['phone', { width: 390, height: 844 }],
+  ['desktop', { width: 1280, height: 800 }],
+] as const) {
+  test.describe(`Studio photographs on a slow network, ${label}`, () => {
+    test.use({ viewport })
+
+    test.beforeEach(async ({ page }) => {
+      await page.goto('/', { waitUntil: 'networkidle' })
+      await triggers(page).first().scrollIntoViewIfNeeded()
+    })
+
+    test('the controls stay where they are while the photograph loads', async ({ page }) => {
+      let release = () => {}
+      const gate = new Promise<void>((resolve) => (release = resolve))
+      await page.route(isLargePhoto, async (route) => {
+        await gate
+        await route.continue()
+      })
+
+      await triggers(page).first().click()
+      const dialog = dialogOf(page)
+      await expect(dialog).toHaveClass(/\bon\b/)
+      await expect(dialog.getByRole('status')).toHaveText('Načítání fotografie')
+      await page.waitForTimeout(500)
+      const before = await controlBoxes(page)
+
+      release()
+      const image = dialog.locator('img')
+      await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true)
+      await expect(image).toHaveCSS('opacity', '1')
+      await expect(dialog.getByRole('status')).toHaveText('')
+      await page.waitForTimeout(500)
+
+      expect(await controlBoxes(page)).toEqual(before)
+    })
+
+    test('a photograph that fails to load says so and keeps the controls usable', async ({ page }) => {
+      await page.route(isLargePhoto, (route) => route.abort())
+
+      await triggers(page).first().click()
+      const dialog = dialogOf(page)
+      await expect(dialog.getByRole('status')).toHaveText('Fotografii se nepodařilo načíst.')
+      for (const box of await controlBoxes(page)) {
+        expect(box!.x).toBeGreaterThanOrEqual(0)
+        expect(box!.x + box!.width).toBeLessThanOrEqual(viewport.width)
+      }
+
+      await dialog.getByRole('button', { name: 'Další fotografie' }).click()
+      await expect(dialog).toContainText('2 / 3')
+    })
+  })
+}

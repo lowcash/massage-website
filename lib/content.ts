@@ -199,6 +199,8 @@ export const siteContent = {
     close: 'Zavřít',
     previous: 'Předchozí fotografie',
     next: 'Další fotografie',
+    loading: 'Načítání fotografie',
+    failed: 'Fotografii se nepodařilo načíst.',
     images: [
       {
         id: 'table',

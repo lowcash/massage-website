@@ -15,6 +15,8 @@ import { Print } from '@/src/components/shared/Print'
 
 const copy = siteContent.studio
 const FADE_MS = 280
+const QUALITY = 90
+const SIZES = '(min-width: 761px) calc(100vw - 160px), calc(100vw - 32px)'
 
 const SOURCES = [
   {
@@ -61,12 +63,16 @@ function unlockScroll() {
 export default function StudioGallery() {
   // null until the first opening, so the large images are not downloaded with the page.
   const [current, setCurrent] = useState<number | null>(null)
+  // Result per photograph id; no entry means it is still loading.
+  const [results, setResults] = useState<Record<string, 'ready' | 'error'>>({})
   const dialogRef = useRef<HTMLDialogElement>(null)
   const closeButtonRef = useRef<HTMLButtonElement>(null)
   const openerRef = useRef<HTMLButtonElement | null>(null)
   const swipeStart = useRef<{ x: number; y: number } | null>(null)
   const wasSwipe = useRef(false)
   const closeTimer = useRef(0)
+
+  const settle = (id: string, result: 'ready' | 'error') => setResults((all) => ({ ...all, [id]: result }))
 
   const step = (by: number) =>
     setCurrent((index) => (index === null ? index : (index + by + photos.length) % photos.length))
@@ -132,6 +138,8 @@ export default function StudioGallery() {
   }
 
   const photo = current === null ? null : photos[current]
+  const result = photo ? results[photo.id] : undefined
+  const neighbours = current === null ? [] : [1, -1].map((by) => photos[(current + by + photos.length) % photos.length])
 
   return (
     <>
@@ -178,18 +186,36 @@ export default function StudioGallery() {
         }}
       >
         <figure>
-          <div className='lb-frame'>
+          {/* The frame takes its size from the known dimensions, so nothing moves when the picture arrives. */}
+          <div
+            className='lb-frame'
+            style={
+              photo
+                ? ({ '--w': `${photo.src.width}px`, '--r': photo.src.width / photo.src.height } as CSSProperties)
+                : undefined
+            }
+          >
             {photo ? (
-              <Image
+              <div
                 key={photo.id}
-                className='fresh'
-                src={photo.src}
-                alt={photo.alt}
-                quality={90}
-                sizes='(min-width: 761px) calc(100vw - 160px), calc(100vw - 32px)'
-                style={{ '--w': `${photo.src.width}px` } as CSSProperties}
-                loading='eager'
-              />
+                className={`lb-stage ${result ?? 'loading'}`}
+                style={result ? undefined : { backgroundImage: `url(${photo.src.blurDataURL})` }}
+              >
+                <Image
+                  src={photo.src}
+                  alt={photo.alt}
+                  quality={QUALITY}
+                  sizes={SIZES}
+                  loading='eager'
+                  onLoad={() => settle(photo.id, 'ready')}
+                  onError={() => settle(photo.id, 'error')}
+                />
+                <p className='lb-status' role='status'>
+                  {result === 'ready' ? null : (
+                    <span className={result ? undefined : 'sr-only'}>{result ? copy.failed : copy.loading}</span>
+                  )}
+                </p>
+              </div>
             ) : null}
             <button ref={closeButtonRef} type='button' className='close' aria-label={copy.close} onClick={close}>
               <svg width='16' height='16' fill='none' stroke='currentColor' strokeWidth='1.7' aria-hidden='true'>
@@ -204,7 +230,7 @@ export default function StudioGallery() {
             </button>
           </div>
         </figure>
-        <p aria-live='polite'>
+        <p className='lb-caption' aria-live='polite'>
           {photo ? (
             <>
               {applyCzechNbsp(photo.caption)}
@@ -213,6 +239,13 @@ export default function StudioGallery() {
           ) : null}
         </p>
       </dialog>
+
+      {/* Warm the cache for the previous and next photograph, outside the dialog. */}
+      <div hidden>
+        {neighbours.map((item) => (
+          <Image key={item.id} src={item.src} alt='' quality={QUALITY} sizes={SIZES} loading='eager' />
+        ))}
+      </div>
     </>
   )
 }
