@@ -551,6 +551,15 @@
   clip-path: var(--g4);
 }
 
+/* A failed save must not look like a success. */
+.toast[data-type='error'] {
+  color: #9b1c14;
+}
+
+.toast[data-type='error']::before {
+  background: #b3261e;
+}
+
 @media (max-width: 860px) {
   .cols {
     grid-template-columns: minmax(0, 1fr);
