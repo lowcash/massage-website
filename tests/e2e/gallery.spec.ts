@@ -100,7 +100,9 @@ for (const [label, viewport] of [
 
       release()
       const image = dialog.locator('img')
-      await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true)
+      await expect
+        .poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0))
+        .toBe(true)
       await expect(image).toHaveCSS('opacity', '1')
       await expect(dialog.getByRole('status')).toHaveText('')
       await page.waitForTimeout(500)
