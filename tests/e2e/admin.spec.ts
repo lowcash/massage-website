@@ -14,6 +14,10 @@ const IS_LOCAL_REDIS = /^redis:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(RED
 
 const CALENDAR_KEY = 'calendar'
 const BACKUP_LATEST_KEY = 'calendar:backup:latest'
+// The projects run in parallel workers but share one Redis, so only one of them may run this file at a time.
+// The key must stay outside the patterns resetRedis() deletes.
+const LOCK_KEY = 'e2e:admin-lock'
+const LOCK_TTL_SECONDS = 300
 
 test.describe.configure({ mode: 'serial' })
 test.skip(
@@ -98,7 +102,14 @@ async function pickDay(page: Page, inputDate: string) {
 let originalCalendar: string | null = null
 
 test.beforeAll(async () => {
+  test.setTimeout(LOCK_TTL_SECONDS * 1000)
   await redis.connect()
+  await expect
+    .poll(() => redis.set(LOCK_KEY, '1', { NX: true, EX: LOCK_TTL_SECONDS }), {
+      timeout: LOCK_TTL_SECONDS * 1000,
+      intervals: [500],
+    })
+    .toBe('OK')
   originalCalendar = await redis.get(CALENDAR_KEY)
 })
 
@@ -111,6 +122,7 @@ test.afterAll(async () => {
   if (originalCalendar !== null) {
     await redis.set(CALENDAR_KEY, originalCalendar)
   }
+  await redis.del(LOCK_KEY)
   await redis.quit()
 })
 
