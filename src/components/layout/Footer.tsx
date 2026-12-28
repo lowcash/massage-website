@@ -9,7 +9,7 @@ export default function Footer() {
     <footer className='in'>
       <div className='bye'>
         <p>{applyCzechNbsp(`${brand.name}, ${footer.icoLabel}\u00a0${footer.ico}`)}</p>
-        <p>{applyCzechNbsp(footer.analyticsDisclosure)}</p>
+        <p className='fine'>{applyCzechNbsp(footer.analyticsDisclosure)}</p>
         <div>
           <a className='link' href={brand.facebook} {...EXTERNAL}>
             {footer.facebook}

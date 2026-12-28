@@ -39,27 +39,51 @@ test.describe('Studio photographs', () => {
     await expect(dialogOf(page)).toBeHidden()
     await expect.poll(() => page.evaluate(() => document.documentElement.style.overflow)).toBe('')
   })
-
-  test('the controls hug the stage and stay on screen', async ({ page }) => {
-    await triggers(page).first().click()
-    const dialog = dialogOf(page)
-    await expect(dialog).toHaveClass(/\bon\b/)
-    await page.waitForTimeout(500)
-    const stage = (await dialog.locator('.lb-frame').boundingBox())!
-    const viewport = page.viewportSize()!
-
-    for (const name of ['Zavřít', 'Předchozí fotografie', 'Další fotografie']) {
-      const box = (await dialog.getByRole('button', { name }).boundingBox())!
-      const dx = Math.max(stage.x - (box.x + box.width), box.x - (stage.x + stage.width), 0)
-      const dy = Math.max(stage.y - (box.y + box.height), box.y - (stage.y + stage.height), 0)
-      expect(Math.max(dx, dy), name).toBeLessThanOrEqual(20)
-      expect(box.x).toBeGreaterThanOrEqual(0)
-      expect(box.y).toBeGreaterThanOrEqual(0)
-      expect(box.x + box.width).toBeLessThanOrEqual(viewport.width)
-      expect(box.y + box.height).toBeLessThanOrEqual(viewport.height)
-    }
-  })
 })
+
+for (const [label, viewport] of [
+  ['phone', { width: 390, height: 844 }],
+  ['phone on its side', { width: 844, height: 390 }],
+  ['desktop', { width: 1280, height: 800 }],
+  ['desktop upright', { width: 800, height: 1280 }],
+] as const) {
+  test.describe(`Studio photographs control row, ${label}`, () => {
+    test.use({ viewport })
+
+    test('photograph, caption and one row of controls stack without overlapping', async ({ page }) => {
+      await page.goto('/', { waitUntil: 'networkidle' })
+      await triggers(page).first().scrollIntoViewIfNeeded()
+      await triggers(page).first().click()
+      const dialog = dialogOf(page)
+      await expect(dialog).toHaveClass(/\bon\b/)
+
+      for (const counter of ['1 / 3', '2 / 3', '3 / 3']) {
+        await expect(dialog.locator('.lb-count')).toHaveText(counter)
+        await expect(dialog.locator('.ready')).toBeVisible()
+        await page.waitForTimeout(400)
+        const photo = (await dialog.locator('img').boundingBox())!
+        const caption = (await dialog.locator('.lb-caption').boundingBox())!
+        const [close, previous, next] = (await controlBoxes(page)).map((box) => box!)
+        const count = (await dialog.locator('.lb-count').boundingBox())!
+        const row = [previous, count, next, close]
+
+        expect(photo.height).toBeLessThanOrEqual(viewport.height * 0.8)
+        expect(caption.y - (photo.y + photo.height), counter).toBeGreaterThanOrEqual(0)
+        expect(caption.y - (photo.y + photo.height), counter).toBeLessThanOrEqual(16)
+        for (const [index, box] of row.entries()) {
+          expect(box.y, counter).toBeGreaterThanOrEqual(caption.y + caption.height)
+          expect(Math.abs(box.y + box.height / 2 - (close.y + close.height / 2))).toBeLessThanOrEqual(1)
+          if (index) expect(box.x).toBeGreaterThanOrEqual(row[index - 1].x + row[index - 1].width)
+        }
+        for (const box of [previous, next, close]) {
+          expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44)
+          expect(box.y + box.height).toBeLessThanOrEqual(viewport.height)
+        }
+        await dialog.getByRole('button', { name: 'Další fotografie' }).click()
+      }
+    })
+  })
+}
 
 // The large images are requested at quality 90, the thumbnails in the page are not.
 const isLargePhoto = (url: URL) => url.pathname === '/_next/image' && url.searchParams.get('q') === '90'

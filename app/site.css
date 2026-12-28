@@ -972,7 +972,7 @@ section[id]:not(#hero),
   }
 }
 
-/* Lightbox: the controls hug the shown photo (16px away), never the viewport corners. */
+/* Lightbox: photograph, caption under it, then one row of controls. */
 .lb {
   position: fixed;
   inset: 0;
@@ -995,8 +995,8 @@ section[id]:not(#hero),
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 14px;
-  padding: 74px 0 24px;
+  gap: 12px;
+  padding: 16px 0 max(16px, env(safe-area-inset-bottom, 0px));
 }
 
 .lb::backdrop {
@@ -1014,28 +1014,28 @@ section[id]:not(#hero),
   max-width: 100%;
 }
 
-.lb-frame {
-  position: relative;
-  max-width: 100%;
-}
-
 /*
- * The stage is one size for all photographs (--w/--h: largest pixels, --r-min/--r-max: tallest and widest ratio);
- * each photograph (--r) is fitted and centred inside it.
+ * The frame is one size for all photographs (--w/--h: largest pixels, --r-min/--r-max: tallest and widest ratio);
+ * each photograph (--r) is fitted inside it with its caption directly below, so the control row never moves.
  */
 .lb-frame {
-  --room-w: min(var(--w), 100vw - 2 * (48px + 16px + 16px));
-  --room-h: min(var(--h), 100dvh - 176px);
-  display: grid;
-  place-items: center;
-  width: min(var(--room-w), var(--room-h) * var(--r-max));
-  height: min(var(--room-h), var(--room-w) / var(--r-min));
+  --cap: 4.5rem;
+  --room-w: min(var(--w), 100vw - 32px);
+  /* 92px: the padding, the control row and the gap above it. */
+  --room-h: min(var(--h) + var(--cap), 78dvh + var(--cap), 100dvh - 92px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: max(min(var(--room-w), (var(--room-h) - var(--cap)) * var(--r-max)), min(var(--room-w), 20rem));
+  height: min(var(--room-h), var(--room-w) / var(--r-min) + var(--cap));
   container-type: size;
 }
 
 .lb-stage {
   position: relative;
-  width: min(100cqw, 100cqh * var(--r));
+  flex: none;
+  width: min(100cqw, (100cqh - var(--cap)) * var(--r));
   aspect-ratio: var(--r);
   background-size: cover;
   transform: scale(0.96);
@@ -1094,20 +1094,33 @@ section[id]:not(#hero),
 }
 
 .lb .lb-caption {
-  max-width: 60ch;
-  padding: 0 20px;
+  box-sizing: border-box;
+  flex: none;
+  height: var(--cap);
+  max-width: min(100%, 60ch);
+  padding: 8px 4px 0;
+  overflow: hidden;
   line-height: 1.4;
   text-align: center;
 }
 
-.lb .lb-caption span {
-  display: block;
-  font-size: 1rem;
-  opacity: 0.75;
+.lb-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.lb .lb-count {
+  min-width: 4.5rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 
 .lb button {
-  position: absolute;
+  position: relative;
+  flex: none;
   isolation: isolate;
   display: grid;
   place-items: center;
@@ -1130,26 +1143,8 @@ section[id]:not(#hero),
   outline-color: #fff;
 }
 
-.lb .close {
-  right: 0;
-  bottom: calc(100% + 16px);
-}
-
-.lb .prev,
-.lb .next {
-  top: calc(50% - 24px);
-}
-
-.lb .prev {
-  right: calc(100% + 16px);
-}
-
 .lb .prev::before {
   clip-path: var(--g3);
-}
-
-.lb .next {
-  left: calc(100% + 16px);
 }
 
 .lb .next::before {
@@ -1159,37 +1154,6 @@ section[id]:not(#hero),
 @media (hover: hover) {
   .lb button:hover::before {
     background: #f7d6e4;
-  }
-}
-
-/* Phone: no room beside the photo, so the arrows sit 16px under its bottom corners. */
-@media (max-width: 760px) {
-  .lb[open] {
-    padding-bottom: max(18px, env(safe-area-inset-bottom, 0px));
-  }
-
-  .lb figure {
-    margin-bottom: 64px;
-  }
-
-  .lb-frame {
-    --room-w: min(var(--w), 100vw - 32px);
-    --room-h: min(var(--h), 100dvh - 262px);
-  }
-
-  .lb .prev,
-  .lb .next {
-    top: calc(100% + 16px);
-  }
-
-  .lb .prev {
-    right: auto;
-    left: 0;
-  }
-
-  .lb .next {
-    right: 0;
-    left: auto;
   }
 }
 
@@ -2003,6 +1967,11 @@ span.time::after {
 .bye p,
 .bye a {
   padding: 8px 0;
+}
+
+.bye .fine {
+  align-self: center;
+  font-size: 0.875rem;
 }
 
 @media (max-width: 760px) {

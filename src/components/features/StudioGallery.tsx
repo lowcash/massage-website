@@ -200,53 +200,56 @@ export default function StudioGallery() {
           {/* One stage for all photographs, from their known dimensions: the controls never move. */}
           <div className='lb-frame' style={STAGE}>
             {photo ? (
-              <div
-                key={photo.id}
-                className={`lb-stage ${result ?? 'loading'}`}
-                style={
-                  {
-                    '--r': ratio(photo),
-                    backgroundImage: result ? undefined : `url(${photo.src.blurDataURL})`,
-                  } as CSSProperties
-                }
-              >
-                <Image
-                  src={photo.src}
-                  alt={photo.alt}
-                  quality={QUALITY}
-                  sizes={SIZES}
-                  loading='eager'
-                  onLoad={() => settle(photo.id, 'ready')}
-                  onError={() => settle(photo.id, 'error')}
-                />
-                <p className='lb-status' role='status'>
-                  {result === 'ready' ? null : (
-                    <span className={result ? undefined : 'sr-only'}>{result ? copy.failed : copy.loading}</span>
-                  )}
+              <>
+                <div
+                  key={photo.id}
+                  className={`lb-stage ${result ?? 'loading'}`}
+                  style={
+                    {
+                      '--r': ratio(photo),
+                      backgroundImage: result ? undefined : `url(${photo.src.blurDataURL})`,
+                    } as CSSProperties
+                  }
+                >
+                  <Image
+                    src={photo.src}
+                    alt={photo.alt}
+                    quality={QUALITY}
+                    sizes={SIZES}
+                    loading='eager'
+                    onLoad={() => settle(photo.id, 'ready')}
+                    onError={() => settle(photo.id, 'error')}
+                  />
+                  <p className='lb-status' role='status'>
+                    {result === 'ready' ? null : (
+                      <span className={result ? undefined : 'sr-only'}>{result ? copy.failed : copy.loading}</span>
+                    )}
+                  </p>
+                </div>
+                <p className='lb-caption' aria-live='polite'>
+                  {applyCzechNbsp(photo.caption)}
                 </p>
-              </div>
+              </>
             ) : null}
-            <button ref={closeButtonRef} type='button' className='close' aria-label={copy.close} onClick={close}>
-              <svg width='16' height='16' fill='none' stroke='currentColor' strokeWidth='1.7' aria-hidden='true'>
-                <path d='M2 2l12 12M14 2L2 14' />
-              </svg>
-            </button>
-            <button type='button' className='prev' aria-label={copy.previous} onClick={() => step(-1)}>
-              <Chevron direction='left' />
-            </button>
-            <button type='button' className='next' aria-label={copy.next} onClick={() => step(1)}>
-              <Chevron direction='right' />
-            </button>
           </div>
         </figure>
-        <p className='lb-caption' aria-live='polite'>
-          {photo ? (
-            <>
-              {applyCzechNbsp(photo.caption)}
-              <span>{`${(current ?? 0) + 1} / ${photos.length}`}</span>
-            </>
-          ) : null}
-        </p>
+        {/* One row for every control; it sits below the fixed stage, so it never moves. */}
+        <div className='lb-bar'>
+          <button type='button' className='prev' aria-label={copy.previous} onClick={() => step(-1)}>
+            <Chevron direction='left' />
+          </button>
+          <span className='lb-count' aria-live='polite'>
+            {photo ? `${(current ?? 0) + 1} / ${photos.length}` : null}
+          </span>
+          <button type='button' className='next' aria-label={copy.next} onClick={() => step(1)}>
+            <Chevron direction='right' />
+          </button>
+          <button ref={closeButtonRef} type='button' className='close' aria-label={copy.close} onClick={close}>
+            <svg width='16' height='16' fill='none' stroke='currentColor' strokeWidth='1.7' aria-hidden='true'>
+              <path d='M2 2l12 12M14 2L2 14' />
+            </svg>
+          </button>
+        </div>
       </dialog>
 
       {/* Warm the cache for the previous and next photograph, outside the dialog. */}
