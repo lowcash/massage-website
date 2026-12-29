@@ -46,6 +46,7 @@ for (const [label, viewport] of [
   ['phone on its side', { width: 844, height: 390 }],
   ['desktop', { width: 1280, height: 800 }],
   ['desktop upright', { width: 800, height: 1280 }],
+  ['full HD', { width: 1920, height: 1080 }],
 ] as const) {
   test.describe(`Studio photographs controls, ${label}`, () => {
     test.use({ viewport })
@@ -66,6 +67,13 @@ for (const [label, viewport] of [
         const [close, previous, next] = (await controlBoxes(page)).map((box) => box!)
         const count = (await dialog.locator('.lb-count').boundingBox())!
         const row = [previous, count, next]
+        // The visible text of the caption (its glyph box), not the box that holds its line.
+        const text = await dialog.locator('.is-current .lb-caption').evaluate((el) => {
+          const range = document.createRange()
+          range.selectNodeContents(el)
+          const box = range.getBoundingClientRect()
+          return { top: box.top, bottom: box.bottom }
+        })
 
         expect(photo.height).toBeLessThanOrEqual(viewport.height * 0.8)
         expect(caption.y - (photo.y + photo.height), counter).toBeGreaterThanOrEqual(0)
@@ -75,12 +83,15 @@ for (const [label, viewport] of [
           expect(Math.abs(box.y + box.height / 2 - (next.y + next.height / 2))).toBeLessThanOrEqual(1)
           if (index) expect(box.x).toBeGreaterThanOrEqual(row[index - 1].x + row[index - 1].width)
         }
-        // The photograph and its caption sit centred in the space between the close control and the row of arrows.
+        // Visible pixels: the caption text is 16px under the photograph and the arrow row 24px under the text.
+        expect(Math.abs(text.top - (photo.y + photo.height) - 16), `caption gap, ${counter}`).toBeLessThanOrEqual(2)
+        expect(Math.abs(previous.y - text.bottom - 24), `row gap, ${counter}`).toBeLessThanOrEqual(2)
+        // The whole group (photograph to arrow row) is centred between the close control and the bottom of the viewport.
         const gapAbove = photo.y - (close.y + close.height)
-        const gapBelow = previous.y - (caption.y + caption.height)
+        const gapBelow = viewport.height - (previous.y + previous.height)
         expect(gapAbove, `space above, ${counter}`).toBeGreaterThanOrEqual(0)
         expect(gapBelow, `space below, ${counter}`).toBeGreaterThanOrEqual(0)
-        expect(Math.abs(gapAbove - gapBelow), counter).toBeLessThanOrEqual(8)
+        expect(Math.abs(gapAbove - gapBelow), `centring, ${counter}`).toBeLessThanOrEqual(8)
         expect(close.y).toBeLessThanOrEqual(20)
         expect(viewport.width - (close.x + close.width)).toBeLessThanOrEqual(20)
         const beside = close.x >= photo.x + photo.width || close.y + close.height <= photo.y

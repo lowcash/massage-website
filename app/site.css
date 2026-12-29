@@ -998,16 +998,21 @@ section[id]:focus {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: var(--lb-top) 0 max(16px, env(safe-area-inset-bottom, 0px));
+  /* The top padding ends exactly where the close control ends, so the group is centred between the two. */
+  padding: var(--lb-top) 0 env(safe-area-inset-bottom, 0px);
 }
-
-/* The photograph block is centred between the close control and the row of arrows: nothing sits between them. */
 
 /* The close control has the top corner; the photograph area starts right below it (lb-top). */
 .lb {
   --lb-edge: max(16px, env(safe-area-inset-top, 0px));
   --lb-top: calc(var(--lb-edge) + 48px);
   --lb-side: 16px;
+  /* Caption: one line, 16px under the photograph; the arrow row is 24px under the caption. */
+  --cap-fs: 15px;
+  --cap-h: calc(var(--cap-fs) * 1.4);
+  --gap-photo: 16px;
+  --gap-row: 24px;
+  --btn: 48px;
 }
 
 /* Where there is room beside the photograph, it needs no strip. */
@@ -1025,30 +1030,27 @@ section[id]:focus {
   opacity: 1;
 }
 
-/* Takes the whole space between the close control and the arrow row; the frame is centred in it. */
+/* Only the group (photograph, caption, arrows) is here; the dialog centres it between the close control and the bottom. */
 .lb figure {
   display: flex;
-  flex: 1 1 auto;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  min-height: 0;
+  margin: 0;
   max-width: 100%;
 }
 
 /*
- * The frame is one size for all photographs (--w/--h: largest pixels, --r-min/--r-max: tallest and widest ratio);
- * each photograph (--r) is fitted inside it with its caption directly below, so the control row never moves.
+ * The group is one size for all photographs: the stage has the height of the tallest fit (--stage-h) and the widest
+ * photograph still fits its width. Each photograph fills its own stage width, so the caption and the arrows never move.
  */
 .lb-frame {
-  --cap: 4.5rem;
-  --room-w: min(var(--w), 100vw - 2 * var(--lb-side));
-  /* 76px: the bottom padding, the control row and a little air above it. */
-  --room-h: min(var(--h) + var(--cap), 78dvh + var(--cap), 100dvh - var(--lb-top) - 76px);
+  --room-w: calc(100vw - 2 * var(--lb-side));
+  /* Room for the photograph below the close control: the caption, the gap, the arrows and some air above and below. */
+  --room-h: calc(100dvh - var(--lb-top) - var(--cap-h) - var(--gap-photo) - var(--gap-row) - var(--btn) - 48px);
+  --stage-h: min(var(--room-h), var(--room-w) / var(--r-max));
   position: relative;
-  width: max(min(var(--room-w), (var(--room-h) - var(--cap)) * var(--r-max)), min(var(--room-w), 20rem));
-  height: min(var(--room-h), var(--room-w) / var(--r-min) + var(--cap));
-  container-type: size;
+  width: var(--room-w);
+  height: calc(var(--stage-h) + var(--gap-photo) + var(--cap-h));
 }
 
 /* Photograph and caption of one picture; the slides lie on each other and cross-fade. */
@@ -1058,7 +1060,6 @@ section[id]:focus {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   opacity: 0;
   visibility: hidden;
   transition:
@@ -1077,8 +1078,8 @@ section[id]:focus {
 .lb-stage {
   position: relative;
   flex: none;
-  width: min(100cqw, (100cqh - var(--cap)) * var(--r));
-  aspect-ratio: var(--r);
+  width: calc(var(--stage-h) * var(--r));
+  height: var(--stage-h);
   background-size: cover;
   transform: scale(0.96);
   transition: transform 0.28s var(--ease);
@@ -1138,12 +1139,15 @@ section[id]:focus {
 .lb .lb-caption {
   box-sizing: border-box;
   flex: none;
-  height: var(--cap);
-  max-width: min(100%, 60ch);
-  padding: 8px 4px 0;
+  width: 100%;
+  height: var(--cap-h);
+  margin: var(--gap-photo) 0 0;
+  padding: 0 4px;
   overflow: hidden;
+  font-size: var(--cap-fs);
   line-height: 1.4;
   text-align: center;
+  white-space: nowrap;
 }
 
 .lb-bar {
@@ -1152,6 +1156,7 @@ section[id]:focus {
   align-items: center;
   justify-content: center;
   gap: 12px;
+  margin-top: var(--gap-row);
 }
 
 .lb .lb-count {
