@@ -326,8 +326,14 @@ section[id]:focus {
   display: none;
 }
 
-/* Back to top: in the header while the side margin is narrow, in the free margin when there is one. */
+/* Back to top: floats in the bottom right corner, hidden under the open menu (state) and the gallery. */
 .totop {
+  /* Centred in the page margin where it fits, as far from the bottom as from the side of the content column's frame. */
+  --totop-gap: clamp(10px, (var(--gut) - 44px) / 2, 16px);
+  position: fixed;
+  right: max(env(safe-area-inset-right, 0px), calc((100vw - min(100vw, var(--max))) / 2 + var(--totop-gap)));
+  bottom: max(env(safe-area-inset-bottom, 0px), var(--totop-gap));
+  z-index: 5;
   opacity: 0;
   visibility: hidden;
   transition:
@@ -343,16 +349,6 @@ section[id]:focus {
     opacity 0.45s var(--ease),
     visibility 0s,
     color var(--hover);
-}
-
-@media (min-width: 1240px) {
-  .totop {
-    /* Centred in the page margin, as far from the bottom as from the side of the content column's frame. */
-    --totop-gap: clamp(10px, (var(--gut) - 44px) / 2, 16px);
-    position: fixed;
-    right: max(env(safe-area-inset-right, 0px), calc((100vw - min(100vw, var(--max))) / 2 + var(--totop-gap)));
-    bottom: max(env(safe-area-inset-bottom, 0px), var(--totop-gap));
-  }
 }
 
 @media (min-width: 761px) and (max-width: 1239px) {
@@ -385,12 +381,7 @@ section[id]:focus {
     width: 196px;
   }
 
-  .totop {
-    order: 1;
-  }
-
   .menu-toggle {
-    order: 2;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -460,6 +451,19 @@ section[id]:focus {
     padding: 15px;
     background: none;
     font-weight: 560;
+  }
+}
+
+html:has(.lb[open]) .totop {
+  visibility: hidden;
+  opacity: 0;
+  transition: none;
+}
+
+/* Room at the page end, so the floating button never rests on the footer. */
+@media (max-width: 1239px) {
+  footer.in {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
   }
 }
 
@@ -994,24 +998,29 @@ section[id]:focus {
 }
 
 .lb[open] {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  /* The top padding ends exactly where the close control ends, so the group is centred between the two. */
-  /* The top padding reserves the close control's 56px, so the centring of the group includes it. */
-  padding: calc(var(--lb-edge) + 56px) 0 max(var(--lb-edge), env(safe-area-inset-bottom, 0px));
+  display: block;
 }
 
-/* The close control sits just above the photograph, so the group needs 56px above the photograph (48px control, 8px gap). */
+/*
+ * One fixed frame, centred on the screen and sized from the tallest photograph. Every photograph is centred in it, so
+ * its centre is the screen's centre. Close and arrows hang on the frame at the same distance from its top edge and from
+ * the caption under it; a shorter photograph widens both gaps alike.
+ */
 .lb {
-  --lb-edge: max(16px, env(safe-area-inset-top, 0px));
-  /* Caption: one line, 16px under the photograph; the arrow row is 24px under the caption. */
+  --lb-edge: max(16px, env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px));
   --cap-fs: 15px;
   --cap-h: calc(var(--cap-fs) * 1.4);
   --gap-photo: 16px;
-  --gap-row: 24px;
+  --gap-control: 24px;
   --btn: 48px;
+  /* What the taller side (caption, gap, control, edge) takes, mirrored above. */
+  --room-w: 90vw;
+  --room-h: min(
+    80dvh,
+    calc(100dvh - 2 * (var(--gap-photo) + var(--cap-h) + var(--gap-control) + var(--btn) + var(--lb-edge)))
+  );
+  --stage-h: min(var(--room-h), var(--h-cap), var(--room-w) / var(--r-min));
+  --frame-w: min(var(--room-w), var(--stage-h) * var(--r-max));
 }
 
 .lb::backdrop {
@@ -1022,29 +1031,18 @@ section[id]:focus {
   opacity: 1;
 }
 
-/* Only the group (photograph, caption, arrows) is here; the dialog centres it between the close control and the bottom. */
 .lb figure {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
   margin: 0;
-  max-width: 100%;
 }
 
-/*
- * One stage for all photographs: the same height and the same place for the caption and the arrows. Each photograph is
- * fitted into the stage (aspect kept, never upscaled) and sits on the stage's bottom edge, so the caption stays 16px under it.
- * The stage is at most 80vh, and at most what is left under the close control and above the arrows.
- */
 .lb-frame {
-  --room-w: 90vw;
-  --room-h: min(80dvh, calc(100dvh - 2 * var(--lb-edge) - 165px));
-  --stage-h: min(var(--room-h), var(--h-cap));
-  --fit-w: min(var(--room-w), var(--stage-h) * var(--cur-r));
-  --fit-h: min(var(--stage-h), var(--room-w) / var(--cur-r));
   position: relative;
-  width: var(--room-w);
-  height: calc(var(--stage-h) + var(--gap-photo) + var(--cap-h));
+  width: var(--frame-w);
+  height: var(--stage-h);
 }
 
 /* Photograph and caption of one picture; the slides lie on each other and cross-fade. */
@@ -1054,7 +1052,7 @@ section[id]:focus {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: center;
   opacity: 0;
   visibility: hidden;
   transition:
@@ -1068,6 +1066,13 @@ section[id]:focus {
   transition:
     opacity 0.28s var(--ease),
     visibility 0s;
+}
+
+/* Balances the caption under the photograph, so the photograph itself sits in the middle. */
+.lb-slide::before {
+  content: '';
+  flex: none;
+  height: calc(var(--gap-photo) + var(--cap-h));
 }
 
 .lb-stage {
@@ -1146,12 +1151,14 @@ section[id]:focus {
 }
 
 .lb-bar {
+  position: absolute;
+  top: calc(50% + var(--stage-h) / 2 + var(--gap-photo) + var(--cap-h) + var(--gap-control));
+  left: 50%;
   display: flex;
-  flex: none;
   align-items: center;
   justify-content: center;
   gap: 12px;
-  margin-top: var(--gap-row);
+  translate: -50% 0;
 }
 
 .lb .lb-count {
@@ -1187,13 +1194,8 @@ section[id]:focus {
 
 .lb .close {
   position: absolute;
-  /* Above the top right corner of the photograph, 8px off it, and right-aligned with it. */
-  top: calc(var(--stage-h) - var(--fit-h) - 56px);
-  right: calc((var(--room-w) - var(--fit-w)) / 2);
-  z-index: 1;
-  transition:
-    top 0.28s var(--ease),
-    right 0.28s var(--ease);
+  top: calc(-1 * (var(--gap-control) + var(--btn)));
+  right: 0;
 }
 
 .lb .prev::before {
@@ -1207,6 +1209,41 @@ section[id]:focus {
 @media (hover: hover) {
   .lb button:hover::before {
     background: #f7d6e4;
+  }
+}
+
+/* A short screen has no height to spare: arrows beside the photograph, close and counter in the top corners. */
+@media (max-height: 500px) {
+  .lb {
+    --lb-side: max(16px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+    --room-w: calc(100vw - 2 * (var(--lb-side) + var(--btn) + 12px));
+    --room-h: calc(100dvh - 2 * (var(--gap-photo) + var(--cap-h) + var(--lb-edge)));
+  }
+
+  .lb .close {
+    top: calc(var(--stage-h) / 2 - 50dvh + var(--lb-edge));
+    right: calc(var(--frame-w) / 2 - 50vw + var(--lb-side));
+  }
+
+  .lb-bar {
+    top: calc(50% - var(--btn) / 2);
+    right: var(--lb-side);
+    left: var(--lb-side);
+    justify-content: space-between;
+    pointer-events: none;
+    translate: none;
+  }
+
+  .lb-bar button {
+    pointer-events: auto;
+  }
+
+  .lb .lb-count {
+    position: absolute;
+    top: calc(var(--btn) / 2 - 50dvh + var(--lb-edge));
+    left: 0;
+    min-width: 0;
+    line-height: var(--btn);
   }
 }
 

@@ -60,51 +60,54 @@ export default function Navigation() {
   }
 
   return (
-    <header ref={headerRef} className='top' onBlur={handleBlur}>
-      <div className='in bar'>
-        <a className='home' href='#hero' onClick={(event) => handleAnchorClick(event, 'hero')}>
-          <Image className='logo' src={logo} alt={copy.logoAlt} sizes='256px' priority />
-        </a>
+    <>
+      <header ref={headerRef} className='top' onBlur={handleBlur}>
+        <div className='in bar'>
+          <a className='home' href='#hero' onClick={(event) => handleAnchorClick(event, 'hero')}>
+            <Image className='logo' src={logo} alt={copy.logoAlt} sizes='256px' priority />
+          </a>
 
-        <button
-          ref={menuButtonRef}
-          type='button'
-          className='menu-toggle'
-          aria-expanded={isMenuOpen}
-          aria-controls='site-nav'
-          onClick={() => setIsMenuOpen((open) => !open)}
-        >
-          {isMenuOpen ? copy.closeMenu : copy.openMenu}
-        </button>
+          <button
+            ref={menuButtonRef}
+            type='button'
+            className='menu-toggle'
+            aria-expanded={isMenuOpen}
+            aria-controls='site-nav'
+            onClick={() => setIsMenuOpen((open) => !open)}
+          >
+            {isMenuOpen ? copy.closeMenu : copy.openMenu}
+          </button>
 
-        <nav ref={navRef} id='site-nav' className={cn('site-nav', isMenuOpen && 'open')} aria-label={copy.navLabel}>
-          {copy.items.map((item) => (
-            <a
-              key={item.id}
-              href={item.href}
-              aria-current={item.covers.includes(activeSection) ? 'location' : undefined}
-              onClick={(event) => handleAnchorClick(event, item.id)}
-            >
-              {applyCzechNbsp(item.label)}
+          <nav ref={navRef} id='site-nav' className={cn('site-nav', isMenuOpen && 'open')} aria-label={copy.navLabel}>
+            {copy.items.map((item) => (
+              <a
+                key={item.id}
+                href={item.href}
+                aria-current={item.covers.includes(activeSection) ? 'location' : undefined}
+                onClick={(event) => handleAnchorClick(event, item.id)}
+              >
+                {applyCzechNbsp(item.label)}
+              </a>
+            ))}
+            <a className='extra' href={`tel:+${siteContent.brand.phoneDigits}`}>
+              {applyCzechNbsp(siteContent.brand.phone)}
             </a>
-          ))}
-          <a className='extra' href={`tel:+${siteContent.brand.phoneDigits}`}>
-            {applyCzechNbsp(siteContent.brand.phone)}
-          </a>
-          <a className='extra btn' href='#booking' onClick={(event) => handleAnchorClick(event, 'booking')}>
-            {copy.bookCta}
-          </a>
-        </nav>
+            <a className='extra btn' href='#booking' onClick={(event) => handleAnchorClick(event, 'booking')}>
+              {copy.bookCta}
+            </a>
+          </nav>
+        </div>
+      </header>
 
-        <a
-          className={cn('round totop', isPastFold && 'on')}
-          href='#hero'
-          aria-label={copy.scrollTopLabel}
-          onClick={(event) => handleAnchorClick(event, 'hero')}
-        >
-          <Chevron direction='up' />
-        </a>
-      </div>
-    </header>
+      {/* Outside the header: it floats in the bottom right corner at every width. */}
+      <a
+        className={cn('round totop', isPastFold && !isMenuOpen && 'on')}
+        href='#hero'
+        aria-label={copy.scrollTopLabel}
+        onClick={(event) => handleAnchorClick(event, 'hero')}
+      >
+        <Chevron direction='up' />
+      </a>
+    </>
   )
 }

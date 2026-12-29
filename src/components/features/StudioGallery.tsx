@@ -46,9 +46,14 @@ const photos = SOURCES.map((source, index) => ({ ...source, ...copy.images[index
 
 const ratio = ({ src }: (typeof photos)[number]) => src.width / src.height
 
-/** The stage never grows past the shortest source, so no photograph is drawn larger than its own pixels. */
+/**
+ * The lightbox frame comes from all the photographs together, so no control moves between them. It never grows past the
+ * shortest source, so no photograph is drawn larger than its own pixels.
+ */
 const STAGE = {
   '--h-cap': `${Math.min(...photos.map((item) => item.src.height))}px`,
+  '--r-min': Math.min(...photos.map(ratio)),
+  '--r-max': Math.max(...photos.map(ratio)),
 } as CSSProperties
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -178,6 +183,7 @@ export default function StudioGallery() {
       <dialog
         ref={dialogRef}
         className='lb'
+        style={STAGE}
         aria-label={copy.lightboxLabel}
         onClose={handleClosed}
         onCancel={(event) => {
@@ -197,9 +203,8 @@ export default function StudioGallery() {
         }}
       >
         <figure>
-          {/* One stage for all photographs, from their known dimensions: the controls never move. */}
-          <div className='lb-frame' style={{ ...STAGE, '--cur-r': photo ? ratio(photo) : 1 } as CSSProperties}>
-            {/* The close control sits over the top right corner of the photograph on screen, 8px above it. */}
+          {/* One frame for all photographs, from their known dimensions: the controls never move. */}
+          <div className='lb-frame'>
             <button ref={closeButtonRef} type='button' className='close' aria-label={copy.close} onClick={close}>
               <svg width='16' height='16' fill='none' stroke='currentColor' strokeWidth='1.7' aria-hidden='true'>
                 <path d='M2 2l12 12M14 2L2 14' />
@@ -249,7 +254,7 @@ export default function StudioGallery() {
         <p className='sr-only' aria-live='polite'>
           {photo ? applyCzechNbsp(photo.caption) : null}
         </p>
-        {/* It sits below the fixed stage, so it never moves. */}
+        {/* It hangs on the fixed frame, so it never moves. */}
         <div className='lb-bar'>
           <button type='button' className='prev' aria-label={copy.previous} onClick={() => step(-1)}>
             <Chevron direction='left' />

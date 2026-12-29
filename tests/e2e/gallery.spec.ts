@@ -50,13 +50,16 @@ for (const [label, viewport] of [
 ] as const) {
   test.describe(`Studio photographs controls, ${label}`, () => {
     test.use({ viewport })
+    const short = viewport.height <= 500
 
-    test('photograph, caption and one row stack; the close control has the top right corner', async ({ page }) => {
+    test('photograph centred on the screen, controls fixed and evenly off it', async ({ page }) => {
       await page.goto('/', { waitUntil: 'networkidle' })
       await triggers(page).first().scrollIntoViewIfNeeded()
       await triggers(page).first().click()
       const dialog = dialogOf(page)
       await expect(dialog).toHaveClass(/\bon\b/)
+      const places: unknown[] = []
+      let tallest = 0
 
       for (const counter of ['1 / 3', '2 / 3', '3 / 3']) {
         await expect(dialog.locator('.lb-count')).toHaveText(counter)
@@ -66,52 +69,62 @@ for (const [label, viewport] of [
         const caption = (await dialog.locator('.is-current .lb-caption').boundingBox())!
         const [close, previous, next] = (await controlBoxes(page)).map((box) => box!)
         const count = (await dialog.locator('.lb-count').boundingBox())!
-        const row = [previous, count, next]
-        // The visible text of the caption (its glyph box), not the box that holds its line.
-        const text = await dialog.locator('.is-current .lb-caption').evaluate((el) => {
-          const range = document.createRange()
-          range.selectNodeContents(el)
-          const box = range.getBoundingClientRect()
-          return { top: box.top, bottom: box.bottom }
-        })
+        places.push([close, previous, next])
+        tallest = Math.max(tallest, photo.height)
 
-        // The photograph fills its box (90vw by 80vh, less what the group needs under it) and keeps its aspect.
-        const ratio = await dialog.locator('.is-current img').evaluate((img) => (img as HTMLImageElement).naturalWidth / (img as HTMLImageElement).naturalHeight)
-        const fitHeight = Math.min(viewport.height * 0.8, viewport.height - 2 * 16 - 165, (viewport.width * 0.9) / ratio)
-        expect(photo.width, `width share, ${counter}`).toBeLessThanOrEqual(viewport.width * 0.9 + 1)
-        expect(photo.height, `height share, ${counter}`).toBeLessThanOrEqual(viewport.height * 0.8 + 1)
-        expect(photo.height, `size share, ${counter}`).toBeGreaterThanOrEqual(fitHeight - 3)
+        expect(Math.abs(photo.x + photo.width / 2 - viewport.width / 2), `centre x, ${counter}`).toBeLessThanOrEqual(1)
+        expect(Math.abs(photo.y + photo.height / 2 - viewport.height / 2), `centre y, ${counter}`).toBeLessThanOrEqual(
+          1,
+        )
+        const ratio = await dialog
+          .locator('.is-current img')
+          .evaluate((img) => (img as HTMLImageElement).naturalWidth / (img as HTMLImageElement).naturalHeight)
         expect(Math.abs(photo.width / photo.height - ratio), `aspect, ${counter}`).toBeLessThanOrEqual(0.02)
-        expect(caption.y - (photo.y + photo.height), counter).toBeGreaterThanOrEqual(0)
-        expect(caption.y - (photo.y + photo.height), counter).toBeLessThanOrEqual(16)
-        for (const [index, box] of row.entries()) {
-          expect(box.y, counter).toBeGreaterThanOrEqual(caption.y + caption.height)
-          expect(Math.abs(box.y + box.height / 2 - (next.y + next.height / 2))).toBeLessThanOrEqual(1)
-          if (index) expect(box.x).toBeGreaterThanOrEqual(row[index - 1].x + row[index - 1].width)
-        }
-        // Visible pixels: the caption text is 16px under the photograph and the arrow row 24px under the text.
-        expect(Math.abs(text.top - (photo.y + photo.height) - 16), `caption gap, ${counter}`).toBeLessThanOrEqual(2)
-        expect(Math.abs(previous.y - text.bottom - 24), `row gap, ${counter}`).toBeLessThanOrEqual(2)
-        // The group (close control to arrow row) is centred: the space it reserves above the photograph
-        // equals the space below the arrow row. The reserve is the same for every photograph.
-        const frame = (await dialog.locator('.lb-frame').boundingBox())!
-        const gapAbove = frame.y - 56
-        const gapBelow = viewport.height - (previous.y + previous.height)
-        expect(gapAbove, `space above, ${counter}`).toBeGreaterThanOrEqual(0)
-        expect(gapBelow, `space below, ${counter}`).toBeGreaterThanOrEqual(0)
-        expect(Math.abs(gapAbove - gapBelow), `centring, ${counter}`).toBeLessThanOrEqual(8)
-        // The close control sits just above the top right corner of the photograph, 8px off, on a 48px target.
-        const offTop = photo.y - (close.y + close.height)
-        const offRight = photo.x + photo.width - (close.x + close.width)
-        expect(offTop, `close above photograph, ${counter}`).toBeGreaterThanOrEqual(7)
-        expect(offTop, `close above photograph, ${counter}`).toBeLessThanOrEqual(9)
-        expect(Math.abs(offRight), `close right edge on photograph, ${counter}`).toBeLessThanOrEqual(2)
-        for (const box of [previous, next, close]) {
+        expect(Math.abs(caption.y - (photo.y + photo.height) - 16), `caption gap, ${counter}`).toBeLessThanOrEqual(1)
+
+        for (const box of [close, previous, next]) {
           expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44)
+          expect(box.x).toBeGreaterThanOrEqual(0)
+          expect(box.y).toBeGreaterThanOrEqual(0)
+          expect(box.x + box.width).toBeLessThanOrEqual(viewport.width)
           expect(box.y + box.height).toBeLessThanOrEqual(viewport.height)
+          const apart =
+            box.x + box.width <= photo.x ||
+            box.x >= photo.x + photo.width ||
+            box.y + box.height <= photo.y ||
+            box.y >= photo.y + photo.height
+          expect(apart, `control over photograph ${counter}`).toBe(true)
+        }
+        // Arrows mirror each other around the middle of the screen.
+        expect(
+          Math.abs(previous.x + previous.width / 2 + next.x + next.width / 2 - viewport.width),
+        ).toBeLessThanOrEqual(1)
+        if (short) {
+          // On a short screen: arrows beside the photograph, close and counter in the top corners.
+          expect(Math.abs(previous.y + previous.height / 2 - viewport.height / 2)).toBeLessThanOrEqual(1)
+          expect(Math.abs(close.y - count.y)).toBeLessThanOrEqual(1)
+          expect(Math.abs(viewport.width - close.x - close.width - count.x)).toBeLessThanOrEqual(1)
+        } else {
+          expect(
+            Math.abs(photo.y - (close.y + close.height) - (previous.y - (caption.y + caption.height))),
+            `even gaps, ${counter}`,
+          ).toBeLessThanOrEqual(1)
+          expect(
+            Math.abs(count.x - (previous.x + previous.width) - (next.x - count.x - count.width)),
+          ).toBeLessThanOrEqual(1)
+          expect(photo.y - (close.y + close.height)).toBeGreaterThanOrEqual(23)
         }
         await dialog.getByRole('button', { name: 'Další fotografie' }).click()
       }
+
+      // No control moves from one photograph to the next, and the tallest one has the plain gap.
+      expect(places[1]).toEqual(places[0])
+      expect(places[2]).toEqual(places[0])
+      if (!short) {
+        const [close] = places[0] as { y: number; height: number }[]
+        expect(Math.abs((viewport.height - tallest) / 2 - (close.y + close.height) - 24)).toBeLessThanOrEqual(1)
+      }
+      expect(tallest).toBeGreaterThanOrEqual(Math.min(viewport.height * 0.6, viewport.width * 0.9))
     })
   })
 }
@@ -263,8 +276,7 @@ for (const [label, viewport] of [
             box!.y >= photo.y + photo.height
           expect(apart, `control over photograph ${counter}`).toBe(true)
         }
-        // The arrows and the counter keep their place; the close control follows the photograph's corner.
-        places.push(boxes.slice(1))
+        places.push(boxes)
         await dialog.getByRole('button', { name: 'Další fotografie' }).click()
       }
 
