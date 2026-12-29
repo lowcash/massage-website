@@ -75,6 +75,12 @@ for (const [label, viewport] of [
           expect(Math.abs(box.y + box.height / 2 - (next.y + next.height / 2))).toBeLessThanOrEqual(1)
           if (index) expect(box.x).toBeGreaterThanOrEqual(row[index - 1].x + row[index - 1].width)
         }
+        // The photograph and its caption sit centred in the space between the close control and the row of arrows.
+        const gapAbove = photo.y - (close.y + close.height)
+        const gapBelow = previous.y - (caption.y + caption.height)
+        expect(gapAbove, `space above, ${counter}`).toBeGreaterThanOrEqual(0)
+        expect(gapBelow, `space below, ${counter}`).toBeGreaterThanOrEqual(0)
+        expect(Math.abs(gapAbove - gapBelow), counter).toBeLessThanOrEqual(8)
         expect(close.y).toBeLessThanOrEqual(20)
         expect(viewport.width - (close.x + close.width)).toBeLessThanOrEqual(20)
         const beside = close.x >= photo.x + photo.width || close.y + close.height <= photo.y

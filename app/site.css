@@ -998,21 +998,21 @@ section[id]:focus {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
   padding: var(--lb-top) 0 max(16px, env(safe-area-inset-bottom, 0px));
 }
 
-/* The close control has the top corner; upright phones keep a strip free for it above the photograph. */
+/* The photograph block is centred between the close control and the row of arrows: nothing sits between them. */
+
+/* The close control has the top corner; the photograph area starts right below it (lb-top). */
 .lb {
   --lb-edge: max(16px, env(safe-area-inset-top, 0px));
-  --lb-top: calc(var(--lb-edge) + 56px);
+  --lb-top: calc(var(--lb-edge) + 48px);
   --lb-side: 16px;
 }
 
 /* Where there is room beside the photograph, it needs no strip. */
 @media (min-width: 761px), (orientation: landscape) and (max-height: 500px) {
   .lb {
-    --lb-top: 16px;
     --lb-side: max(80px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   }
 }
@@ -1025,10 +1025,14 @@ section[id]:focus {
   opacity: 1;
 }
 
+/* Takes the whole space between the close control and the arrow row; the frame is centred in it. */
 .lb figure {
   display: flex;
-  flex: 0 0 auto;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
+  min-height: 0;
   max-width: 100%;
 }
 
@@ -1039,7 +1043,7 @@ section[id]:focus {
 .lb-frame {
   --cap: 4.5rem;
   --room-w: min(var(--w), 100vw - 2 * var(--lb-side));
-  /* 76px: the bottom padding, the control row and the gap above it. */
+  /* 76px: the bottom padding, the control row and a little air above it. */
   --room-h: min(var(--h) + var(--cap), 78dvh + var(--cap), 100dvh - var(--lb-top) - 76px);
   position: relative;
   width: max(min(var(--room-w), (var(--room-h) - var(--cap)) * var(--r-max)), min(var(--room-w), 20rem));

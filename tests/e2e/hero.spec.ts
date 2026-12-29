@@ -36,6 +36,36 @@ test.describe('Hero (redesign)', () => {
     expect(gap).toBeGreaterThanOrEqual(0)
   })
 
+  test.describe('on a short landscape screen', () => {
+    test.use({ viewport: { width: 844, height: 390 } })
+
+    test('the scroll cue is whole on screen and touches no photograph', async ({ page }) => {
+      const cue = page.getByRole('link', { name: 'Posuňte dolů' })
+      await expect(cue).toBeVisible()
+      const boxes = await page.evaluate(() => {
+        const rect = (el: Element) => {
+          const { x, y, width, height } = el.getBoundingClientRect()
+          return { left: x, top: y, right: x + width, bottom: y + height }
+        }
+        return {
+          cue: rect(document.querySelector('.cue svg')!),
+          prints: Array.from(document.querySelectorAll('#hero .collage .print')).map(rect),
+          viewport: { width: window.innerWidth, height: window.innerHeight },
+        }
+      })
+
+      const { cue: arrow, prints, viewport } = boxes
+      expect(arrow.left).toBeGreaterThanOrEqual(0)
+      expect(arrow.top).toBeGreaterThanOrEqual(0)
+      expect(arrow.right).toBeLessThanOrEqual(viewport.width)
+      expect(arrow.bottom).toBeLessThanOrEqual(viewport.height)
+      for (const print of prints) {
+        const overlaps = print.left < arrow.right && print.right > arrow.left && print.top < arrow.bottom && print.bottom > arrow.top
+        expect(overlaps).toBe(false)
+      }
+    })
+  })
+
   test('LCP image and headline carry no animation or transform', async ({ page }) => {
     const state = await page.evaluate(() => {
       const nodes = [document.querySelector('#hero img'), document.querySelector('#hero h1')]
