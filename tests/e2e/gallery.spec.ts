@@ -75,7 +75,13 @@ for (const [label, viewport] of [
           return { top: box.top, bottom: box.bottom }
         })
 
-        expect(photo.height).toBeLessThanOrEqual(viewport.height * 0.8)
+        // The photograph fills its box (90vw by 80vh, less what the group needs under it) and keeps its aspect.
+        const ratio = await dialog.locator('.is-current img').evaluate((img) => (img as HTMLImageElement).naturalWidth / (img as HTMLImageElement).naturalHeight)
+        const fitHeight = Math.min(viewport.height * 0.8, viewport.height - 2 * 16 - 165, (viewport.width * 0.9) / ratio)
+        expect(photo.width, `width share, ${counter}`).toBeLessThanOrEqual(viewport.width * 0.9 + 1)
+        expect(photo.height, `height share, ${counter}`).toBeLessThanOrEqual(viewport.height * 0.8 + 1)
+        expect(photo.height, `size share, ${counter}`).toBeGreaterThanOrEqual(fitHeight - 3)
+        expect(Math.abs(photo.width / photo.height - ratio), `aspect, ${counter}`).toBeLessThanOrEqual(0.02)
         expect(caption.y - (photo.y + photo.height), counter).toBeGreaterThanOrEqual(0)
         expect(caption.y - (photo.y + photo.height), counter).toBeLessThanOrEqual(16)
         for (const [index, box] of row.entries()) {
@@ -86,16 +92,20 @@ for (const [label, viewport] of [
         // Visible pixels: the caption text is 16px under the photograph and the arrow row 24px under the text.
         expect(Math.abs(text.top - (photo.y + photo.height) - 16), `caption gap, ${counter}`).toBeLessThanOrEqual(2)
         expect(Math.abs(previous.y - text.bottom - 24), `row gap, ${counter}`).toBeLessThanOrEqual(2)
-        // The whole group (photograph to arrow row) is centred between the close control and the bottom of the viewport.
-        const gapAbove = photo.y - (close.y + close.height)
+        // The group (close control to arrow row) is centred: the space it reserves above the photograph
+        // equals the space below the arrow row. The reserve is the same for every photograph.
+        const frame = (await dialog.locator('.lb-frame').boundingBox())!
+        const gapAbove = frame.y - 56
         const gapBelow = viewport.height - (previous.y + previous.height)
         expect(gapAbove, `space above, ${counter}`).toBeGreaterThanOrEqual(0)
         expect(gapBelow, `space below, ${counter}`).toBeGreaterThanOrEqual(0)
         expect(Math.abs(gapAbove - gapBelow), `centring, ${counter}`).toBeLessThanOrEqual(8)
-        expect(close.y).toBeLessThanOrEqual(20)
-        expect(viewport.width - (close.x + close.width)).toBeLessThanOrEqual(20)
-        const beside = close.x >= photo.x + photo.width || close.y + close.height <= photo.y
-        expect(beside, `close over photograph ${counter}`).toBe(true)
+        // The close control sits just above the top right corner of the photograph, 8px off, on a 48px target.
+        const offTop = photo.y - (close.y + close.height)
+        const offRight = photo.x + photo.width - (close.x + close.width)
+        expect(offTop, `close above photograph, ${counter}`).toBeGreaterThanOrEqual(7)
+        expect(offTop, `close above photograph, ${counter}`).toBeLessThanOrEqual(9)
+        expect(Math.abs(offRight), `close right edge on photograph, ${counter}`).toBeLessThanOrEqual(2)
         for (const box of [previous, next, close]) {
           expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44)
           expect(box.y + box.height).toBeLessThanOrEqual(viewport.height)
@@ -253,7 +263,8 @@ for (const [label, viewport] of [
             box!.y >= photo.y + photo.height
           expect(apart, `control over photograph ${counter}`).toBe(true)
         }
-        places.push(boxes)
+        // The arrows and the counter keep their place; the close control follows the photograph's corner.
+        places.push(boxes.slice(1))
         await dialog.getByRole('button', { name: 'Další fotografie' }).click()
       }
 

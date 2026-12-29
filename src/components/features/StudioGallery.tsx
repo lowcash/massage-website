@@ -18,7 +18,8 @@ import { Print } from '@/src/components/shared/Print'
 const copy = siteContent.studio
 const FADE_MS = 280
 const QUALITY = 90
-const SIZES = '(min-width: 761px) calc(100vw - 160px), calc(100vw - 32px)'
+// The lightbox photograph is at most 90vw wide, so the browser never fetches a larger copy than it can show.
+const SIZES = '90vw'
 
 const SOURCES = [
   {
@@ -45,12 +46,9 @@ const photos = SOURCES.map((source, index) => ({ ...source, ...copy.images[index
 
 const ratio = ({ src }: (typeof photos)[number]) => src.width / src.height
 
-/** Large enough for the widest and the tallest photograph, never beyond their pixels. */
+/** The stage never grows past the shortest source, so no photograph is drawn larger than its own pixels. */
 const STAGE = {
-  '--w': `${Math.max(...photos.map((item) => item.src.width))}px`,
-  '--h': `${Math.max(...photos.map((item) => item.src.height))}px`,
-  '--r-min': Math.min(...photos.map(ratio)),
-  '--r-max': Math.max(...photos.map(ratio)),
+  '--h-cap': `${Math.min(...photos.map((item) => item.src.height))}px`,
 } as CSSProperties
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -198,15 +196,15 @@ export default function StudioGallery() {
           wasSwipe.current = false
         }}
       >
-        {/* In the corner where a close control is expected, away from the row that walks the photographs. */}
-        <button ref={closeButtonRef} type='button' className='close' aria-label={copy.close} onClick={close}>
-          <svg width='16' height='16' fill='none' stroke='currentColor' strokeWidth='1.7' aria-hidden='true'>
-            <path d='M2 2l12 12M14 2L2 14' />
-          </svg>
-        </button>
         <figure>
           {/* One stage for all photographs, from their known dimensions: the controls never move. */}
-          <div className='lb-frame' style={STAGE}>
+          <div className='lb-frame' style={{ ...STAGE, '--cur-r': photo ? ratio(photo) : 1 } as CSSProperties}>
+            {/* The close control sits over the top right corner of the photograph on screen, 8px above it. */}
+            <button ref={closeButtonRef} type='button' className='close' aria-label={copy.close} onClick={close}>
+              <svg width='16' height='16' fill='none' stroke='currentColor' strokeWidth='1.7' aria-hidden='true'>
+                <path d='M2 2l12 12M14 2L2 14' />
+              </svg>
+            </button>
             {/* All of them stay mounted once opened: loaded ahead, and one fades straight into the next. */}
             {photo
               ? photos.map((item, index) => {
