@@ -41,6 +41,11 @@ section[id]:not(#hero),
   scroll-margin-top: var(--navigation-offset);
 }
 
+/* Sections take the focus from in-page navigation only; an outline around a whole screen would say nothing. */
+section[id]:focus {
+  outline: 0;
+}
+
 /* One underline for every text link: a drawn line under the words; three strokes alternate between neighbours. */
 .link {
   position: relative;
@@ -342,13 +347,11 @@ section[id]:not(#hero),
 
 @media (min-width: 1240px) {
   .totop {
+    /* Centred in the page margin, as far from the bottom as from the side of the content column's frame. */
+    --totop-gap: clamp(10px, (var(--gut) - 44px) / 2, 16px);
     position: fixed;
-    right: max(
-      10px,
-      env(safe-area-inset-right, 0px),
-      calc((100vw - min(100vw, var(--max))) / 2 + (var(--gut) - 44px) / 2 - 8px)
-    );
-    bottom: max(clamp(14px, 2vw, 26px), env(safe-area-inset-bottom, 0px));
+    right: max(env(safe-area-inset-right, 0px), calc((100vw - min(100vw, var(--max))) / 2 + var(--totop-gap)));
+    bottom: max(env(safe-area-inset-bottom, 0px), var(--totop-gap));
   }
 }
 
@@ -996,7 +999,22 @@ section[id]:not(#hero),
   align-items: center;
   justify-content: center;
   gap: 12px;
-  padding: 16px 0 max(16px, env(safe-area-inset-bottom, 0px));
+  padding: var(--lb-top) 0 max(16px, env(safe-area-inset-bottom, 0px));
+}
+
+/* The close control has the top corner; upright phones keep a strip free for it above the photograph. */
+.lb {
+  --lb-edge: max(16px, env(safe-area-inset-top, 0px));
+  --lb-top: calc(var(--lb-edge) + 56px);
+  --lb-side: 16px;
+}
+
+/* Where there is room beside the photograph, it needs no strip. */
+@media (min-width: 761px), (orientation: landscape) and (max-height: 500px) {
+  .lb {
+    --lb-top: 16px;
+    --lb-side: max(80px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  }
 }
 
 .lb::backdrop {
@@ -1020,16 +1038,36 @@ section[id]:not(#hero),
  */
 .lb-frame {
   --cap: 4.5rem;
-  --room-w: min(var(--w), 100vw - 32px);
-  /* 92px: the padding, the control row and the gap above it. */
-  --room-h: min(var(--h) + var(--cap), 78dvh + var(--cap), 100dvh - 92px);
+  --room-w: min(var(--w), 100vw - 2 * var(--lb-side));
+  /* 76px: the bottom padding, the control row and the gap above it. */
+  --room-h: min(var(--h) + var(--cap), 78dvh + var(--cap), 100dvh - var(--lb-top) - 76px);
+  position: relative;
+  width: max(min(var(--room-w), (var(--room-h) - var(--cap)) * var(--r-max)), min(var(--room-w), 20rem));
+  height: min(var(--room-h), var(--room-w) / var(--r-min) + var(--cap));
+  container-type: size;
+}
+
+/* Photograph and caption of one picture; the slides lie on each other and cross-fade. */
+.lb-slide {
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: max(min(var(--room-w), (var(--room-h) - var(--cap)) * var(--r-max)), min(var(--room-w), 20rem));
-  height: min(var(--room-h), var(--room-w) / var(--r-min) + var(--cap));
-  container-type: size;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.28s var(--ease),
+    visibility 0s 0.28s;
+}
+
+.lb-slide.is-current {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 0.28s var(--ease),
+    visibility 0s;
 }
 
 .lb-stage {
@@ -1141,6 +1179,13 @@ section[id]:not(#hero),
 
 .lb button:focus-visible {
   outline-color: #fff;
+}
+
+.lb .close {
+  position: absolute;
+  top: var(--lb-edge);
+  right: max(16px, env(safe-area-inset-right, 0px));
+  z-index: 1;
 }
 
 .lb .prev::before {
@@ -1802,9 +1847,11 @@ span.time::after {
 }
 
 /* ---------- vouchers fan out of one stack ---------- */
+/* Room above the fan: its tilted corners reach past their box, and an in-page link must be able to scroll that far. */
 .gift .in {
   align-items: center;
   overflow: clip;
+  padding-top: 40px;
 }
 
 .gift .say {
@@ -2027,60 +2074,72 @@ span.time::after {
  */
 .moving [data-reveal] {
   transform: translate3d(0, 22px, 0);
+}
+
+/* Transitions belong to the arrived state: hiding what is below the fold must not itself be an animation. */
+.moving [data-reveal].here {
+  --reveal-fade: 1.5s var(--ease);
+  --reveal-rise: 1.8s var(--ease);
+  transform: none;
   transition:
-    transform 1.8s var(--ease),
+    transform var(--reveal-rise),
     translate var(--hover);
 }
 
-.moving [data-reveal].here {
-  transform: none;
-}
-
 /*
- * Only pictures and card outlines fade. Text rises but keeps its full colour: half transparent text has a contrast
- * below AA for a moment, which axe and Lighthouse measure at whatever scroll position they run.
+ * Photographs and service cards share one arrival: the same fade and rise, a later start along the row. Headings and
+ * other text only rise. A card with the keyboard focus is shown at once.
  */
 .moving .print[data-reveal],
 .moving .ph .print,
-.moving .svc::before {
+.moving .svc {
   opacity: 0;
 }
 
-.moving .print[data-reveal] {
+.moving .print[data-reveal].here {
+  opacity: 1;
   transition:
-    opacity 1.5s var(--ease),
-    transform 1.8s var(--ease);
+    opacity var(--reveal-fade),
+    transform var(--reveal-rise);
 }
 
-.moving .ph .print {
+.moving .ph.here .print {
+  opacity: 1;
   transition:
     opacity 1.5s var(--ease),
     scale 0.7s var(--ease);
 }
 
-.moving .svc::before {
+.moving .svc.here {
+  opacity: 1;
   transition:
-    opacity 1.5s var(--ease),
-    background-color var(--hover);
+    opacity var(--reveal-fade),
+    transform var(--reveal-rise),
+    translate var(--hover);
 }
 
-.moving .print.here,
-.moving .ph.here .print,
-.moving .svc.here::before {
+.moving .svc:focus-within {
   opacity: 1;
 }
 
-.moving .svc:nth-child(3n + 2) {
-  transition-delay: 0.12s, 0s;
+.moving .svc.here:nth-child(3n + 2) {
+  transition-delay: 0.25s, 0.25s, 0s;
 }
 
-.moving .svc:nth-child(3n) {
-  transition-delay: 0.24s, 0s;
+.moving .svc.here:nth-child(3n) {
+  transition-delay: 0.5s, 0.5s, 0s;
 }
 
-.moving .s-oils,
-.moving .s-oils:not(.here) .print {
+.moving .s-oils {
   transition-delay: 0.5s;
+}
+
+/* A price list on paper must not miss the cards that were never scrolled to. */
+@media print {
+  .moving .svc,
+  .moving .print {
+    opacity: 1 !important;
+  }
 }
 
 .moving .fan img {
@@ -2092,7 +2151,7 @@ span.time::after {
 }
 
 @media (max-width: 760px) {
-  .moving .svc:nth-child(n) {
+  .moving .svc.here:nth-child(n) {
     transition-delay: 0s;
   }
 }

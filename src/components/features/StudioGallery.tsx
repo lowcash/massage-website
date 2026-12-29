@@ -4,8 +4,10 @@ import { type CSSProperties, type KeyboardEvent, type PointerEvent, useRef, useS
 
 import Image from 'next/image'
 
+import { flushSync } from 'react-dom'
+
 import { siteContent } from '@/lib/content'
-import { applyCzechNbsp } from '@/lib/utils'
+import { applyCzechNbsp, cn } from '@/lib/utils'
 
 import chairImage from '@/src/assets/studio-chair.webp'
 import oilsImage from '@/src/assets/studio-oils.webp'
@@ -93,11 +95,13 @@ export default function StudioGallery() {
 
     window.clearTimeout(closeTimer.current)
     openerRef.current = opener
-    setCurrent(index)
+    // Rendered before the dialog shows, so it never fades in on the photograph of the last visit.
+    flushSync(() => setCurrent(index))
     if (!dialog.open) {
       lockScroll()
       dialog.showModal()
     }
+    // On the next frame, once the dialog is laid out: WebKit starts no fade from a class set in the same frame as showModal.
     window.requestAnimationFrame(() => dialog.classList.add('on'))
     closeButtonRef.current?.focus()
   }
@@ -148,8 +152,6 @@ export default function StudioGallery() {
   }
 
   const photo = current === null ? null : photos[current]
-  const result = photo ? results[photo.id] : undefined
-  const neighbours = current === null ? [] : [1, -1].map((by) => photos[(current + by + photos.length) % photos.length])
 
   return (
     <>
@@ -191,49 +193,65 @@ export default function StudioGallery() {
         onClick={(event) => {
           // A click on the dimmed area beside the picture closes; the click that ends a swipe does not.
           const target = event.target as Element
-          const beside = target === event.currentTarget || target.matches('figure, .lb-frame')
+          const beside = target === event.currentTarget || target.matches('figure, .lb-frame, .lb-slide')
           if (!wasSwipe.current && beside) close()
           wasSwipe.current = false
         }}
       >
+        {/* In the corner where a close control is expected, away from the row that walks the photographs. */}
+        <button ref={closeButtonRef} type='button' className='close' aria-label={copy.close} onClick={close}>
+          <svg width='16' height='16' fill='none' stroke='currentColor' strokeWidth='1.7' aria-hidden='true'>
+            <path d='M2 2l12 12M14 2L2 14' />
+          </svg>
+        </button>
         <figure>
           {/* One stage for all photographs, from their known dimensions: the controls never move. */}
           <div className='lb-frame' style={STAGE}>
-            {photo ? (
-              <>
-                <div
-                  key={photo.id}
-                  className={`lb-stage ${result ?? 'loading'}`}
-                  style={
-                    {
-                      '--r': ratio(photo),
-                      backgroundImage: result ? undefined : `url(${photo.src.blurDataURL})`,
-                    } as CSSProperties
-                  }
-                >
-                  <Image
-                    src={photo.src}
-                    alt={photo.alt}
-                    quality={QUALITY}
-                    sizes={SIZES}
-                    loading='eager'
-                    onLoad={() => settle(photo.id, 'ready')}
-                    onError={() => settle(photo.id, 'error')}
-                  />
-                  <p className='lb-status' role='status'>
-                    {result === 'ready' ? null : (
-                      <span className={result ? undefined : 'sr-only'}>{result ? copy.failed : copy.loading}</span>
-                    )}
-                  </p>
-                </div>
-                <p className='lb-caption' aria-live='polite'>
-                  {applyCzechNbsp(photo.caption)}
-                </p>
-              </>
-            ) : null}
+            {/* All of them stay mounted once opened: loaded ahead, and one fades straight into the next. */}
+            {photo
+              ? photos.map((item, index) => {
+                  const shown = index === current
+                  const result = results[item.id]
+                  return (
+                    <div key={item.id} className={cn('lb-slide', shown && 'is-current')} aria-hidden={!shown}>
+                      <div
+                        className={`lb-stage ${result ?? 'loading'}`}
+                        style={
+                          {
+                            '--r': ratio(item),
+                            // The blur stays under the photograph, so there is no empty moment while it fades in.
+                            backgroundImage: result === 'error' ? undefined : `url(${item.src.blurDataURL})`,
+                          } as CSSProperties
+                        }
+                      >
+                        <Image
+                          src={item.src}
+                          alt={item.alt}
+                          quality={QUALITY}
+                          sizes={SIZES}
+                          loading='eager'
+                          onLoad={() => settle(item.id, 'ready')}
+                          onError={() => settle(item.id, 'error')}
+                        />
+                        <p className='lb-status' role='status'>
+                          {result === 'ready' ? null : (
+                            <span className={result ? undefined : 'sr-only'}>
+                              {result ? copy.failed : copy.loading}
+                            </span>
+                          )}
+                        </p>
+                      </div>
+                      <p className='lb-caption'>{applyCzechNbsp(item.caption)}</p>
+                    </div>
+                  )
+                })
+              : null}
           </div>
         </figure>
-        {/* One row for every control; it sits below the fixed stage, so it never moves. */}
+        <p className='sr-only' aria-live='polite'>
+          {photo ? applyCzechNbsp(photo.caption) : null}
+        </p>
+        {/* It sits below the fixed stage, so it never moves. */}
         <div className='lb-bar'>
           <button type='button' className='prev' aria-label={copy.previous} onClick={() => step(-1)}>
             <Chevron direction='left' />
@@ -244,20 +262,8 @@ export default function StudioGallery() {
           <button type='button' className='next' aria-label={copy.next} onClick={() => step(1)}>
             <Chevron direction='right' />
           </button>
-          <button ref={closeButtonRef} type='button' className='close' aria-label={copy.close} onClick={close}>
-            <svg width='16' height='16' fill='none' stroke='currentColor' strokeWidth='1.7' aria-hidden='true'>
-              <path d='M2 2l12 12M14 2L2 14' />
-            </svg>
-          </button>
         </div>
       </dialog>
-
-      {/* Warm the cache for the previous and next photograph, outside the dialog. */}
-      <div hidden>
-        {neighbours.map((item) => (
-          <Image key={item.id} src={item.src} alt='' quality={QUALITY} sizes={SIZES} loading='eager' />
-        ))}
-      </div>
     </>
   )
 }

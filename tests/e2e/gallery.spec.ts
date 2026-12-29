@@ -47,10 +47,10 @@ for (const [label, viewport] of [
   ['desktop', { width: 1280, height: 800 }],
   ['desktop upright', { width: 800, height: 1280 }],
 ] as const) {
-  test.describe(`Studio photographs control row, ${label}`, () => {
+  test.describe(`Studio photographs controls, ${label}`, () => {
     test.use({ viewport })
 
-    test('photograph, caption and one row of controls stack without overlapping', async ({ page }) => {
+    test('photograph, caption and one row stack; the close control has the top right corner', async ({ page }) => {
       await page.goto('/', { waitUntil: 'networkidle' })
       await triggers(page).first().scrollIntoViewIfNeeded()
       await triggers(page).first().click()
@@ -59,22 +59,26 @@ for (const [label, viewport] of [
 
       for (const counter of ['1 / 3', '2 / 3', '3 / 3']) {
         await expect(dialog.locator('.lb-count')).toHaveText(counter)
-        await expect(dialog.locator('.ready')).toBeVisible()
+        await expect(dialog.locator('.is-current .ready')).toBeVisible()
         await page.waitForTimeout(400)
-        const photo = (await dialog.locator('img').boundingBox())!
-        const caption = (await dialog.locator('.lb-caption').boundingBox())!
+        const photo = (await dialog.locator('.is-current img').boundingBox())!
+        const caption = (await dialog.locator('.is-current .lb-caption').boundingBox())!
         const [close, previous, next] = (await controlBoxes(page)).map((box) => box!)
         const count = (await dialog.locator('.lb-count').boundingBox())!
-        const row = [previous, count, next, close]
+        const row = [previous, count, next]
 
         expect(photo.height).toBeLessThanOrEqual(viewport.height * 0.8)
         expect(caption.y - (photo.y + photo.height), counter).toBeGreaterThanOrEqual(0)
         expect(caption.y - (photo.y + photo.height), counter).toBeLessThanOrEqual(16)
         for (const [index, box] of row.entries()) {
           expect(box.y, counter).toBeGreaterThanOrEqual(caption.y + caption.height)
-          expect(Math.abs(box.y + box.height / 2 - (close.y + close.height / 2))).toBeLessThanOrEqual(1)
+          expect(Math.abs(box.y + box.height / 2 - (next.y + next.height / 2))).toBeLessThanOrEqual(1)
           if (index) expect(box.x).toBeGreaterThanOrEqual(row[index - 1].x + row[index - 1].width)
         }
+        expect(close.y).toBeLessThanOrEqual(20)
+        expect(viewport.width - (close.x + close.width)).toBeLessThanOrEqual(20)
+        const beside = close.x >= photo.x + photo.width || close.y + close.height <= photo.y
+        expect(beside, `close over photograph ${counter}`).toBe(true)
         for (const box of [previous, next, close]) {
           expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44)
           expect(box.y + box.height).toBeLessThanOrEqual(viewport.height)
@@ -84,6 +88,84 @@ for (const [label, viewport] of [
     })
   })
 }
+
+test.describe('Studio photographs transitions', () => {
+  test('one photograph fades straight into the next, with the neighbours loaded ahead', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'networkidle' })
+    await triggers(page).first().scrollIntoViewIfNeeded()
+    await triggers(page).first().click()
+    const dialog = dialogOf(page)
+    await expect(dialog.locator('.lb-stage.ready')).toHaveCount(3)
+    await expect(dialog).toHaveCSS('opacity', '1')
+
+    // The change is held and walked through in steps: never an empty moment, and both photographs are seen on the way.
+    // Stepping the transitions by hand, a slow frame cannot skip over it.
+    const frames = await dialog.evaluate(async (el) => {
+      const slides = Array.from(el.querySelectorAll('.lb-slide'))
+      const read = () => slides.map((slide) => Number(getComputedStyle(slide).opacity))
+      const seen = new Promise<number[][]>((resolve) => {
+        const observer = new MutationObserver(() => {
+          observer.disconnect()
+          const fades = slides
+            .flatMap((slide) => slide.getAnimations())
+            .filter((a) => a instanceof CSSTransition && a.transitionProperty === 'opacity')
+          for (const fade of fades) fade.pause()
+          const frames: number[][] = []
+          for (let step = 0; step <= 10; step++) {
+            for (const fade of fades) {
+              // Just short of the end at the last step, where the transition would be over and dropped.
+              fade.currentTime = Math.min(step / 10, 0.999) * Number(fade.effect!.getTiming().duration)
+            }
+            frames.push(read())
+          }
+          for (const fade of fades) fade.finish()
+          frames.push(read())
+          resolve(frames)
+        })
+        observer.observe(el, { attributeFilter: ['class'], subtree: true })
+      })
+      el.querySelector<HTMLButtonElement>('.next')!.click()
+      return seen
+    })
+
+    for (const [first, second] of frames) expect(first + second).toBeGreaterThan(0.9)
+    expect(frames.some(([first, second]) => first > 0 && first < 1 && second > 0 && second < 1)).toBe(true)
+    expect(frames.at(-1)).toEqual([0, 1, 0])
+  })
+
+  test('opens and closes with a fade', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'networkidle' })
+    await triggers(page).first().scrollIntoViewIfNeeded()
+
+    // Opacity of the dialog halfway through the transition that a click on `selector` starts, none if it starts none.
+    // The transition is held there, so a slow frame cannot carry it past the reading.
+    const fade = (selector: string) =>
+      page.evaluate(async (selector) => {
+        const dialog = document.querySelector<HTMLDialogElement>('.lb')!
+        const seen = new Promise<number[]>((resolve) => {
+          const observer = new MutationObserver(() => {
+            observer.disconnect()
+            const transition = dialog
+              .getAnimations()
+              .find((a) => a instanceof CSSTransition && a.transitionProperty === 'opacity')
+            if (!transition) return resolve([])
+            transition.pause()
+            transition.currentTime = Number(transition.effect!.getTiming().duration) / 2
+            resolve([Number(getComputedStyle(dialog).opacity)])
+            transition.play()
+          })
+          observer.observe(dialog, { attributeFilter: ['class'] })
+        })
+        document.querySelector<HTMLButtonElement>(selector)!.click()
+        return seen
+      }, selector)
+    const between = (value: number) => value > 0 && value < 1
+
+    expect((await fade('.ph')).some(between)).toBe(true)
+    expect((await fade('.lb .close')).some(between)).toBe(true)
+    await expect(dialogOf(page)).toBeHidden()
+  })
+})
 
 // The large images are requested at quality 90, the thumbnails in the page are not.
 const isLargePhoto = (url: URL) => url.pathname === '/_next/image' && url.searchParams.get('q') === '90'
@@ -123,7 +205,7 @@ for (const [label, viewport] of [
       const before = await controlBoxes(page)
 
       release()
-      const image = dialog.locator('img')
+      const image = dialog.locator('.is-current img')
       await expect
         .poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0))
         .toBe(true)
@@ -142,9 +224,9 @@ for (const [label, viewport] of [
 
       for (const counter of ['1 / 3', '2 / 3', '3 / 3']) {
         await expect(dialog).toContainText(counter)
-        await expect(dialog.locator('.ready')).toBeVisible()
+        await expect(dialog.locator('.is-current .ready')).toBeVisible()
         await page.waitForTimeout(400)
-        const photo = (await dialog.locator('img').boundingBox())!
+        const photo = (await dialog.locator('.is-current img').boundingBox())!
         const boxes = await controlBoxes(page)
         for (const box of boxes) {
           const apart =

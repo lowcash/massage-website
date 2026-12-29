@@ -32,4 +32,13 @@ test.describe('Back to top', () => {
       expect((await link.boundingBox())!.x).toBeGreaterThanOrEqual(contentRight)
     }
   })
+
+  test('keeps the same distance from the side and the bottom, and covers nothing in the column', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.evaluate(() => window.scrollTo(0, window.innerHeight * 1.5))
+    const link = page.getByRole('link', { name: 'Zpět nahoru' })
+    await expect(link).toBeVisible()
+    const box = (await link.boundingBox())!
+    expect(Math.abs(1280 - box.x - box.width - (800 - box.y - box.height))).toBeLessThanOrEqual(1)
+  })
 })

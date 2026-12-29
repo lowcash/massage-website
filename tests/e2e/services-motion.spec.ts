@@ -50,15 +50,14 @@ test.describe('Service cards — motion regression', () => {
       document.getElementById('services')?.scrollIntoView({ behavior: 'instant' })
     })
 
-    await page.waitForTimeout(2500)
-
     const cards = page.locator('#services li')
     const count = await cards.count()
     expect(count).toBeGreaterThan(0)
 
+    // Each card arrives when it is first seen, so each one is brought into view.
     for (let i = 0; i < Math.min(count, 4); i++) {
-      const opacity = await cards.nth(i).evaluate((el) => getComputedStyle(el).opacity)
-      expect(parseFloat(opacity)).toBeCloseTo(1, 1)
+      await cards.nth(i).evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+      await expect(cards.nth(i)).toHaveCSS('opacity', '1')
     }
   })
 })

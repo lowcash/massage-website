@@ -2,7 +2,7 @@
 
 import type { ComponentPropsWithoutRef, MouseEvent, ReactNode } from 'react'
 
-import { isPlainClick, scrollToSection } from '@/lib/utils'
+import { isPlainClick, navigateToSection } from '@/lib/utils'
 
 import { useBooking } from '@/src/contexts/BookingContext'
 
@@ -21,7 +21,7 @@ export default function SectionAnchor({ sectionId, service, children, ...props }
     if (!isPlainClick(event)) return
     event.preventDefault()
     if (service) setSelectedService(service)
-    scrollToSection(sectionId)
+    navigateToSection(sectionId)
   }
 
   return (

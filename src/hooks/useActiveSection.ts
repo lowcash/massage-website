@@ -5,7 +5,11 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { PAGE_SECTIONS } from '@/lib/content'
 import { scrollToSection, updateLocationHash } from '@/lib/utils'
 
-import { isProgrammaticScrollActive, resolveActiveSection } from '@/src/lib/navigation-core-adapter'
+import {
+  isProgrammaticScrollActive,
+  resolveActiveSection,
+  restoreSectionPlaces,
+} from '@/src/lib/navigation-core-adapter'
 
 /** After a nav click, keep the clicked section highlighted while the smooth scroll runs. */
 const NAVIGATION_SYNC_LOCK_MS = 1400
@@ -45,12 +49,14 @@ export function useActiveSection() {
       setActiveSection(hashId)
     }
 
+    // Only for the first load. A typed #hash jumps natively later on; Back and Forward have their own listener.
     const timerId = window.setTimeout(applyHashScroll, 0)
-    window.addEventListener('hashchange', applyHashScroll)
+
+    const stopRestoring = restoreSectionPlaces()
 
     return () => {
       window.clearTimeout(timerId)
-      window.removeEventListener('hashchange', applyHashScroll)
+      stopRestoring()
     }
   }, [])
 

@@ -16,27 +16,33 @@ async function gotoHome(page: import('@playwright/test').Page) {
   await page.waitForLoadState('networkidle')
 }
 
+/** The content lands the same small gap under the header in every section, unless the page ends first. */
 async function expectSectionAlignedUnderHeader(page: import('@playwright/test').Page, sectionSelector: string) {
-  const section = page.locator(sectionSelector).first()
-  await expect(section).toBeAttached()
+  const measure = () =>
+    page.evaluate((selector) => {
+      const content = Array.from(
+        document.querySelectorAll(`${selector} h2, ${selector} .print, ${selector} .in img`),
+        (element) => {
+          const shift = new DOMMatrix(getComputedStyle(element).transform).m42
+          return element.getBoundingClientRect().top - shift
+        },
+      )
+      return {
+        gap: Math.round(Math.min(...content) - document.querySelector('header')!.getBoundingClientRect().bottom),
+        atEnd: window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2,
+      }
+    }, sectionSelector)
 
-  const alignmentContext = await page.evaluate((selector) => {
-    const targetSection = document.querySelector(selector)
-    const header = document.querySelector('header')
-    if (!targetSection || !header) {
-      return { navBottom: 0, tolerance: 0 }
-    }
-
-    const navBottom = (header as HTMLElement).getBoundingClientRect().bottom
-    return {
-      navBottom,
-      tolerance: window.matchMedia('(min-width: 768px)').matches ? 24 : 30,
-    }
-  }, sectionSelector)
-
+  // A photograph tilted by a degree reaches a few pixels past the box it is laid out in.
   await expect
-    .poll(async () => section.evaluate((el) => el.getBoundingClientRect().top), { timeout: 8000 })
-    .toBeGreaterThanOrEqual(alignmentContext.navBottom - alignmentContext.tolerance)
+    .poll(
+      async () => {
+        const { gap, atEnd } = await measure()
+        return gap >= 22 && (atEnd || gap <= 36)
+      },
+      { timeout: 8000 },
+    )
+    .toBe(true)
 }
 
 test.describe('Mobile menu', () => {

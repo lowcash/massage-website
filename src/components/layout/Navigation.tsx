@@ -5,7 +5,7 @@ import { type FocusEvent, type MouseEvent, useEffect, useRef, useState } from 'r
 import Image from 'next/image'
 
 import { siteContent } from '@/lib/content'
-import { applyCzechNbsp, cn, isPlainClick, scrollToSection } from '@/lib/utils'
+import { applyCzechNbsp, cn, isPlainClick, navigateToSection } from '@/lib/utils'
 
 import logo from '@/src/assets/logo.webp'
 import { Chevron } from '@/src/components/shared/Chevron'
@@ -51,7 +51,7 @@ export default function Navigation() {
     event.preventDefault()
     setIsMenuOpen(false)
     lockSection(sectionId)
-    if (!scrollToSection(sectionId)) releaseSectionLock()
+    if (!navigateToSection(sectionId)) releaseSectionLock()
   }
 
   // The open panel covers the page, so it closes when the keyboard focus moves on into the page.

@@ -6,7 +6,7 @@ import { twMerge } from 'tailwind-merge'
 import { pragueFormatDateTime, pragueTimeInput } from '@/lib/prague-time'
 import { applyCzechNbsp } from '@/lib/typography'
 
-import { scrollToSection, setSectionHash } from '@/src/lib/navigation-core-adapter'
+import { navigateToSection, scrollToSection, setSectionHash } from '@/src/lib/navigation-core-adapter'
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -14,7 +14,7 @@ export function cn(...inputs: ClassValue[]) {
 
 export const updateLocationHash = setSectionHash
 
-export { applyCzechNbsp, scrollToSection }
+export { applyCzechNbsp, navigateToSection, scrollToSection }
 
 export const timeToInput = pragueTimeInput
 export const formatDateTime = pragueFormatDateTime
