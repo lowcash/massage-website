@@ -990,7 +990,7 @@ html:has(.lb[open]) .totop {
   margin: 0;
   overflow: hidden;
   overscroll-behavior: contain;
-  background: rgb(30 14 22 / 0.92);
+  background: rgb(30 14 22);
   color: #fff;
   opacity: 0;
   touch-action: none;
