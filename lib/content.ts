@@ -209,8 +209,8 @@ export const siteContent = {
         alt: 'Masážní lehátko s ručníky ve studiu, na zdi certifikáty a obraz anděla',
         caption: 'Tělo si lehne',
       },
-      { id: 'chair', alt: 'Masážní křeslo a lehátko s růžovým ručníkem', caption: 'Šíje povolí.' },
-      { id: 'oils', alt: 'Masážní oleje na poličce: levandulový a kokosový', caption: 'A duše pookřeje.' },
+      { id: 'chair', alt: 'Masážní křeslo a lehátko s růžovým ručníkem', caption: 'Šíje povolí' },
+      { id: 'oils', alt: 'Masážní oleje na poličce: levandulový a kokosový', caption: 'A duše pookřeje' },
     ],
   },
   calendar: {
