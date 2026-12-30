@@ -15,6 +15,8 @@ export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: false,
   retries: 0,
+  // scroll positions are measured: on a shared, busy machine more browsers at once make them late
+  workers: 2,
   reporter: 'list',
   use: {
     baseURL: 'http://127.0.0.1:3100',
