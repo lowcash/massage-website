@@ -1,74 +1,48 @@
 import { ImageResponse } from 'next/og'
 
-import { OPEN_GRAPH_IMAGE, SITE_IDENTITY } from '@/lib/config/site-config'
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
+
+import { OPEN_GRAPH_IMAGE } from '@/lib/config/site-config'
 
 export const alt = OPEN_GRAPH_IMAGE.alt
 export const size = OPEN_GRAPH_IMAGE.size
 
 export const contentType = 'image/png'
 
-const SITE_HOST = new URL(SITE_IDENTITY.url).host
+// The renderer reads no webp, so src/assets/og holds png and jpg copies of the site's logo and hero photo.
+async function asset(name: string, type: 'png' | 'jpeg') {
+  const data = await readFile(join(process.cwd(), 'src/assets/og', name), 'base64')
+  return `data:image/${type};base64,${data}`
+}
 
-export default function OpenGraphImage() {
+export default async function OpenGraphImage() {
+  const [photo, logo] = await Promise.all([asset('candle.jpg', 'jpeg'), asset('logo.png', 'png')])
+
+  // The logo card sits in the middle: chat apps cut the preview to the centre square.
   return new ImageResponse(
     (
-      <div
-        style={{
-          width: '100%',
-          height: '100%',
-          display: 'flex',
-          position: 'relative',
-          background: '#fcedf3',
-          color: '#2c1622',
-          fontFamily: 'serif',
-          overflow: 'hidden',
-          padding: '64px',
-        }}
-      >
+      <div style={{ width: '100%', height: '100%', display: 'flex', position: 'relative', overflow: 'hidden' }}>
+        <img src={photo} alt='' width={1400} height={1171} style={{ position: 'absolute', top: -215, left: 0 }} />
         <div
           style={{
             position: 'absolute',
-            top: '-120px',
-            right: '-80px',
-            width: '380px',
-            height: '380px',
-            borderRadius: '9999px',
-            border: '1px solid #efcbda',
-            background: '#f7d6e4',
-          }}
-        />
-
-        <div
-          style={{
+            left: 300,
+            bottom: 36,
+            width: 560,
             display: 'flex',
             flexDirection: 'column',
-            justifyContent: 'space-between',
-            width: '100%',
-            height: '100%',
-            border: '1px solid #efcbda',
+            alignItems: 'center',
+            padding: '30px 0',
             background: '#ffffff',
-            padding: '56px',
+            borderRadius: 4,
           }}
         >
-          <div style={{ fontSize: 32, letterSpacing: 2, textTransform: 'uppercase', opacity: 0.82 }}>
-            {OPEN_GRAPH_IMAGE.eyebrow}
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            <div style={{ fontSize: 76, lineHeight: 1.04, fontWeight: 700, maxWidth: '88%' }}>
-              {OPEN_GRAPH_IMAGE.headline}
-            </div>
-            <div style={{ fontSize: 30, lineHeight: 1.35, maxWidth: '88%', opacity: 0.86 }}>
-              {OPEN_GRAPH_IMAGE.description}
-            </div>
-          </div>
-
-          <div style={{ fontSize: 26, opacity: 0.78 }}>{SITE_HOST}</div>
+          <img src={logo} alt='' width={480} height={106} />
+          <div style={{ marginTop: 18, fontSize: 32, color: '#2c1622' }}>{OPEN_GRAPH_IMAGE.eyebrow}</div>
         </div>
       </div>
     ),
-    {
-      ...size,
-    },
+    { ...size },
   )
 }

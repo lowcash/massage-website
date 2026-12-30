@@ -52,9 +52,7 @@ type MassageSiteConfig = {
   }
   readonly openGraphImage: {
     readonly alt: string
-    readonly description: string
     readonly eyebrow: string
-    readonly headline: string
     readonly path: `/${string}`
     readonly size: {
       readonly width: number
@@ -158,8 +156,6 @@ const SITE_CONFIG = {
     },
     alt: 'Pohlazení po těle a duši - Masáže Hodonín',
     eyebrow: 'Masáže Hodonín',
-    headline: 'Pohlazení po těle a duši',
-    description: 'Dotek, který uleví. Péče, která obnoví.',
   },
 } as const satisfies MassageSiteConfig
 
