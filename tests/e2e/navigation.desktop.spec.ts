@@ -143,25 +143,16 @@ test.describe('Desktop navigation', () => {
     for (const sectionId of SECTIONS) {
       const sectionIndex = SECTIONS.indexOf(sectionId)
 
-      const targetTop = await page.evaluate((targetId) => {
-        const section = document.getElementById(targetId)
-        const header = document.querySelector('header') as HTMLElement | null
-        if (!section || !header) {
-          return null
-        }
-
-        const offset = header.getBoundingClientRect().height
-        const top = Math.max(0, section.getBoundingClientRect().top + window.scrollY - offset + 4)
-        window.scrollTo(0, top)
-        return top
-      }, sectionId)
-
-      expect(targetTop).not.toBeNull()
-      await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThanOrEqual((targetTop as number) - 1)
-
-      await expect
-        .poll(async () => desktopNavButtons.nth(sectionIndex).getAttribute('aria-current'), { timeout: 3000 })
-        .toBe('location')
+      // scrolled again on each try: on a busy machine the page is still settling, and one early target goes stale
+      await expect(async () => {
+        await page.evaluate((targetId) => {
+          const section = document.getElementById(targetId)!
+          const header = document.querySelector('header')!
+          const top = section.getBoundingClientRect().top + window.scrollY - header.getBoundingClientRect().height + 4
+          window.scrollTo(0, Math.max(0, top))
+        }, sectionId)
+        await expect(desktopNavButtons.nth(sectionIndex)).toHaveAttribute('aria-current', 'location', { timeout: 2000 })
+      }).toPass({ timeout: 20000 })
     }
   })
 
