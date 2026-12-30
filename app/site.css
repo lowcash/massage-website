@@ -328,8 +328,8 @@ section[id]:focus {
 
 /* Back to top: floats in the bottom right corner, hidden under the open menu (state) and the gallery. */
 .totop {
-  /* Centred in the page margin where it fits, as far from the bottom as from the side of the content column's frame. */
-  --totop-gap: clamp(10px, (var(--gut) - 44px) / 2, 16px);
+  /* As far from the bottom as from the side, 16 to 24px, the height the scroll cue stands at. */
+  --totop-gap: clamp(16px, var(--gut) - 44px, 24px);
   position: fixed;
   right: max(env(safe-area-inset-right, 0px), calc((100vw - min(100vw, var(--max))) / 2 + var(--totop-gap)));
   bottom: max(env(safe-area-inset-bottom, 0px), var(--totop-gap));
@@ -579,7 +579,7 @@ html:has(.lb[open]) .totop {
 .cue {
   position: fixed;
   left: 50%;
-  bottom: max(8px, env(safe-area-inset-bottom, 0px));
+  bottom: max(24px, env(safe-area-inset-bottom, 0px));
   z-index: 4;
   display: flex;
   flex-direction: column;
