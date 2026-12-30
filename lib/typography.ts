@@ -17,6 +17,8 @@ const NUMBER_UNIT = /(\d+)\s+(%|°C|kg|g|km|m|cm|mm|min|h)\b/gi
 const THOUSANDS = /(\d{1,3})\s+(\d{3})(?!\d)/g
 const NUMBER_CURRENCY = /(\d)\s+(Kč)(?![\p{L}\d])/gu
 const DASH = /(\S)\s+([–—])(\s)/g
+// "Těším se": after a first-person verb "se" is the reflexive, not the preposition, and stays with the verb.
+const REFLEXIVE = /(\p{L}(?:ím|ám))[ \u00A0](s[ei])\u00A0/gu
 
 /**
  * Keeps Czech short words, abbreviations and numbers glued to their neighbours so a line never
@@ -46,6 +48,7 @@ export function applyCzechNbsp(text: string) {
   }
 
   const bound = result
+    .replace(REFLEXIVE, `$1${NBSP}$2 `)
     .replace(POSTAL_CODE, `$1${NBSP}$2`)
     .replace(THOUSANDS, `$1${NBSP}$2`)
     .replace(NUMBER_UNIT, `$1${NBSP}$2`)
