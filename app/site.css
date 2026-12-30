@@ -384,8 +384,13 @@ section[id]:focus {
   /* The back-to-top button stands as far from the edge as the menu button. */
   .totop {
     --totop-gap: var(--gut);
-    /* one column with the menu button: the same width, so the arrow stands under the word */
-    width: 88px;
+  }
+
+  /* a phone on its side: on the menu button's axis (half of its 88px less half of the 44px square) */
+  @media (max-height: 500px) {
+    .totop {
+      margin-right: 22px;
+    }
   }
 
   .menu-toggle {
