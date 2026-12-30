@@ -205,10 +205,8 @@ export default function StudioGallery() {
         <figure>
           {/* One frame for all photographs, from their known dimensions: the controls never move. */}
           <div className='lb-frame'>
-            <button ref={closeButtonRef} type='button' className='close' aria-label={copy.close} onClick={close}>
-              <svg width='16' height='16' fill='none' stroke='currentColor' strokeWidth='1.7' aria-hidden='true'>
-                <path d='M2 2l12 12M14 2L2 14' />
-              </svg>
+            <button ref={closeButtonRef} type='button' className='close' onClick={close}>
+              {copy.close}
             </button>
             {/* All of them stay mounted once opened: loaded ahead, and one fades straight into the next. */}
             {photo

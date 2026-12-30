@@ -499,10 +499,12 @@ html:has(.lb[open]) .totop {
   }
 }
 
-/* A phone on its side: the button 16px from both edges, beside the last footer links. */
+/* A phone on its side: the button low beside the last footer links, its side in line with the header above (the "menu"
+   button or the last link). */
 @media (max-height: 500px) {
   .totop.totop {
     --totop-gap: 16px;
+    right: max(env(safe-area-inset-right, 0px), calc((100vw - min(100vw, var(--max))) / 2 + var(--gut)));
   }
 
   footer.in {
@@ -1281,10 +1283,15 @@ html:has(.lb[open]) .totop {
   outline-color: #fff;
 }
 
+/* A word, not a cross: the same "zavřít" as on the menu button. */
 .lb .close {
   position: absolute;
   top: calc(-1 * (var(--gap-control) + var(--btn)));
   right: 0;
+  width: auto;
+  min-width: 88px;
+  padding: 0 16px;
+  font-weight: 540;
 }
 
 .lb .prev::before {
