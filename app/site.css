@@ -631,6 +631,23 @@ html:has(.lb[open]) .totop {
   translate: none;
 }
 
+/* A phone on its side: where it gets noticed. In the free middle beside the photographs, else in the right margin. */
+@media (max-height: 500px) {
+  .cue.side {
+    right: max(14px, env(safe-area-inset-right, 0px));
+    left: auto;
+    width: 18px;
+  }
+}
+
+@media (max-height: 500px) and (min-width: 761px) {
+  .cue.side {
+    right: auto;
+    left: 50%;
+    translate: -50% 0;
+  }
+}
+
 .cue.side span {
   position: absolute;
   width: 1px;
