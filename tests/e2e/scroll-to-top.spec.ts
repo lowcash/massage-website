@@ -58,7 +58,10 @@ test.describe('Back to top', () => {
       await expect(page.locator('header .totop')).toHaveCount(0)
       const box = (await link.boundingBox())!
       expect(width - box.x - box.width).toBeLessThanOrEqual(64 + Math.max(0, (width - 1440) / 2))
-      expect(height - box.y - box.height).toBeLessThanOrEqual(17)
+      // Where the menu button shows, both stand the same distance from the edge.
+      const menu = await page.locator('.menu-toggle').boundingBox()
+      expect(height - box.y - box.height).toBeLessThanOrEqual(menu ? 21 : 17)
+      if (menu) expect(Math.abs(width - box.x - box.width - (width - menu.x - menu.width))).toBeLessThanOrEqual(1)
 
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
       await page.waitForTimeout(600)

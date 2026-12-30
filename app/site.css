@@ -381,6 +381,11 @@ section[id]:focus {
     width: 196px;
   }
 
+  /* The back-to-top button stands as far from the edge as the menu button. */
+  .totop {
+    --totop-gap: var(--gut);
+  }
+
   .menu-toggle {
     display: inline-flex;
     align-items: center;
@@ -1007,6 +1012,8 @@ html:has(.lb[open]) .totop {
  * the caption under it; a shorter photograph widens both gaps alike.
  */
 .lb {
+  /* Half of what sits under the photograph beyond what sits over it: the whole group, cross to arrows, is centred. */
+  --lb-shift: calc((var(--gap-photo) + var(--cap-h)) / 2);
   --lb-edge: max(16px, env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px));
   --cap-fs: 15px;
   --cap-h: calc(var(--cap-fs) * 1.4);
@@ -1037,6 +1044,7 @@ html:has(.lb[open]) .totop {
   display: grid;
   place-content: center;
   margin: 0;
+  translate: 0 calc(-1 * var(--lb-shift));
 }
 
 .lb-frame {
@@ -1152,7 +1160,7 @@ html:has(.lb[open]) .totop {
 
 .lb-bar {
   position: absolute;
-  top: calc(50% + var(--stage-h) / 2 + var(--gap-photo) + var(--cap-h) + var(--gap-control));
+  top: calc(50% + var(--stage-h) / 2 + var(--gap-photo) + var(--cap-h) + var(--gap-control) - var(--lb-shift));
   left: 50%;
   display: flex;
   align-items: center;
@@ -1215,6 +1223,7 @@ html:has(.lb[open]) .totop {
 /* A short screen has no height to spare: arrows beside the photograph, close and counter in the top corners. */
 @media (max-height: 500px) {
   .lb {
+    --lb-shift: 0px;
     --lb-side: max(16px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
     --room-w: calc(100vw - 2 * (var(--lb-side) + var(--btn) + 12px));
     --room-h: calc(100dvh - 2 * (var(--gap-photo) + var(--cap-h) + var(--lb-edge)));

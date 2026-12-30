@@ -52,7 +52,7 @@ for (const [label, viewport] of [
     test.use({ viewport })
     const short = viewport.height <= 500
 
-    test('photograph centred on the screen, controls fixed and evenly off it', async ({ page }) => {
+    test('gallery centred on the screen, controls fixed and evenly off it', async ({ page }) => {
       await page.goto('/', { waitUntil: 'networkidle' })
       await triggers(page).first().scrollIntoViewIfNeeded()
       await triggers(page).first().click()
@@ -73,9 +73,12 @@ for (const [label, viewport] of [
         tallest = Math.max(tallest, photo.height)
 
         expect(Math.abs(photo.x + photo.width / 2 - viewport.width / 2), `centre x, ${counter}`).toBeLessThanOrEqual(1)
-        expect(Math.abs(photo.y + photo.height / 2 - viewport.height / 2), `centre y, ${counter}`).toBeLessThanOrEqual(
-          1,
-        )
+        // Centred vertically: cross to arrows on a tall screen, the photograph and its caption on a short one.
+        const [top, bottom] = short
+          ? [photo.y - (caption.y + caption.height - photo.y - photo.height), caption.y + caption.height]
+          : [close.y, previous.y + previous.height]
+        // The tallest photograph sets the frame; a shorter one is centred inside it.
+        expect(Math.abs(top - (viewport.height - bottom)), `centre y, ${counter}`).toBeLessThanOrEqual(1)
         const ratio = await dialog
           .locator('.is-current img')
           .evaluate((img) => (img as HTMLImageElement).naturalWidth / (img as HTMLImageElement).naturalHeight)
@@ -122,7 +125,8 @@ for (const [label, viewport] of [
       expect(places[2]).toEqual(places[0])
       if (!short) {
         const [close] = places[0] as { y: number; height: number }[]
-        expect(Math.abs((viewport.height - tallest) / 2 - (close.y + close.height) - 24)).toBeLessThanOrEqual(1)
+        // Half of the 16px gap and the 21px caption moves the group up, so the photograph sits that much above centre.
+        expect(Math.abs((viewport.height - tallest) / 2 - 18.5 - (close.y + close.height) - 24)).toBeLessThanOrEqual(1)
       }
       expect(tallest).toBeGreaterThanOrEqual(Math.min(viewport.height * 0.6, viewport.width * 0.9))
     })
