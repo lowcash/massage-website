@@ -25,7 +25,7 @@ const servicesItems: ServiceItem[] = [
     category: 'therapy',
     name: 'Ošetření spoušťových bodů',
     description:
-      'Terapeutická technika zaměřená na uvolnění svalových uzlů a zmírnění bolesti prostřednictvím tlaku na specifické body v těle.',
+      'Terapeutická technika zaměřená na uvolnění svalových uzlů a zmírnění bolesti prostřednictvím tlaku na specifické body v těle',
     duration: '50 min',
     price: 'od 800 Kč',
   },
@@ -34,7 +34,7 @@ const servicesItems: ServiceItem[] = [
     category: 'therapy',
     name: 'Náprava a korekce metodou z MBS s prvky chiropraxe',
     description:
-      'Terapeutická technika, která pomocí cílených manuálních zásahů obnovuje správné postavení těla a pohybový aparát.',
+      'Terapeutická technika, která pomocí cílených manuálních zásahů obnovuje správné postavení těla a pohybový aparát',
     duration: '50 min',
     price: 'od 800 Kč',
   },
@@ -43,7 +43,7 @@ const servicesItems: ServiceItem[] = [
     category: 'therapy',
     name: 'Deep tissue massage',
     description:
-      'Hloubková masáž zaměřená na uvolnění chronického napětí ve svalech a pojivových tkáních pomocí pomalých, intenzivních tahů.',
+      'Hloubková masáž zaměřená na uvolnění chronického napětí ve svalech a pojivových tkáních pomocí pomalých, intenzivních tahů',
     duration: '60 min',
     price: 'od 850 Kč',
   },
@@ -52,7 +52,7 @@ const servicesItems: ServiceItem[] = [
     category: 'therapy',
     name: 'Spinální masáž',
     description:
-      'Terapeutická masáž zaměřená na oblast páteře, která uvolňuje svalové napětí, podporuje správné držení těla a zlepšuje funkci nervového systému.',
+      'Terapeutická masáž zaměřená na oblast páteře, která uvolňuje svalové napětí, podporuje správné držení těla a zlepšuje funkci nervového systému',
     duration: '60 min',
     price: 'od 800 Kč',
   },
@@ -61,7 +61,7 @@ const servicesItems: ServiceItem[] = [
     category: 'therapy',
     name: 'Kineziotaping',
     description:
-      'Terapeutická metoda, při které se na pokožku aplikují elastické pásky s cílem podpořit hojení, zmírnit bolest a zlepšit funkci svalů a kloubů.',
+      'Terapeutická metoda, při které se na pokožku aplikují elastické pásky s cílem podpořit hojení, zmírnit bolest a zlepšit funkci svalů a kloubů',
     duration: '',
     price: '100 Kč + 2 Kč za cm',
   },
@@ -70,7 +70,7 @@ const servicesItems: ServiceItem[] = [
     category: 'therapy',
     name: 'Akupunktura – metodou TČM',
     description:
-      'Tradiční terapie jemným vpichem jehel do specifických bodů na těle, která podporuje uvolnění, zmírnění bolesti a obnovení rovnováhy organismu.',
+      'Tradiční terapie jemným vpichem jehel do specifických bodů na těle, která podporuje uvolnění, zmírnění bolesti a obnovení rovnováhy organismu',
     duration: '',
     price: 'dle dohody',
   },
@@ -79,7 +79,7 @@ const servicesItems: ServiceItem[] = [
     category: 'relax',
     name: 'Thajská masáž nohou',
     description:
-      'Tradiční technika, která kombinuje akupresuru, stimulaci reflexních bodů a protahování pro uvolnění napětí a podporu celkového zdraví.',
+      'Tradiční technika, která kombinuje akupresuru, stimulaci reflexních bodů a protahování pro uvolnění napětí a podporu celkového zdraví',
     duration: '60 min',
     price: 'od 900 Kč',
   },
@@ -88,7 +88,7 @@ const servicesItems: ServiceItem[] = [
     category: 'relax',
     name: 'Senzorická a taktilní stimulace svalů',
     description:
-      'Senzorická stimulace jemným přikusováním svalů hluboce prokrvuje tkáně, pomáhá uvolnit zatuhlé svalové snopce a přináší úlevu od nahromaděného stresu.',
+      'Senzorická stimulace jemným přikusováním svalů hluboce prokrvuje tkáně, pomáhá uvolnit zatuhlé svalové snopce a přináší úlevu od nahromaděného stresu',
     duration: '60 min',
     price: 'od 1 200 Kč',
   },
@@ -97,7 +97,7 @@ const servicesItems: ServiceItem[] = [
     category: 'relax',
     name: 'Ájurvédská masáž hlavy',
     description:
-      'Jemná, hluboce uvolňující technika s teplým olejem, harmonizující mysl, nervový systém i tok energie v těle.',
+      'Jemná, hluboce uvolňující technika s teplým olejem, harmonizující mysl, nervový systém i tok energie v těle',
     duration: '50 min',
     price: 'od 800 Kč',
   },
@@ -106,7 +106,7 @@ const servicesItems: ServiceItem[] = [
     category: 'relax',
     name: 'Medová detoxikační masáž',
     description:
-      'Relaxační technika, při které se pomocí teplého medu a speciálních hmatů odstraňují toxiny z těla a zlepšuje se prokrvení pokožky.',
+      'Relaxační technika, při které se pomocí teplého medu a speciálních hmatů odstraňují toxiny z těla a zlepšuje se prokrvení pokožky',
     duration: '60 min',
     price: 'od 800 Kč',
   },
@@ -115,7 +115,7 @@ const servicesItems: ServiceItem[] = [
     category: 'relax',
     name: 'Protimigrénová masáž',
     description:
-      'Cílená relaxační technika zaměřená na uvolnění napětí v oblasti hlavy, krku a ramen s cílem zmírnit nebo předejít migrénám.',
+      'Cílená relaxační technika zaměřená na uvolnění napětí v oblasti hlavy, krku a ramen s cílem zmírnit nebo předejít migrénám',
     duration: '50 min',
     price: 'od 700 Kč',
   },
@@ -124,7 +124,7 @@ const servicesItems: ServiceItem[] = [
     category: 'family',
     name: 'Těhotenská masáž',
     description:
-      'Jemná masáž určená těhotným ženám, která pomáhá uvolnit napětí, zlepšit prokrvení a zmírnit bolesti spojené s těhotenstvím.',
+      'Jemná masáž určená těhotným ženám, která pomáhá uvolnit napětí, zlepšit prokrvení a zmírnit bolesti spojené s těhotenstvím',
     duration: '60 min',
     price: 'od 850 Kč',
   },
@@ -133,7 +133,7 @@ const servicesItems: ServiceItem[] = [
     category: 'family',
     name: 'Baby masáže',
     description:
-      'Jemné dotykové techniky určené pro miminka, které podporují jejich zdravý vývoj, zlepšují spánek a posilují vazbu mezi rodičem a dítětem.',
+      'Jemné dotykové techniky určené pro miminka, které podporují jejich zdravý vývoj, zlepšují spánek a posilují vazbu mezi rodičem a dítětem',
     duration: '45 min',
     price: '950 Kč za 3 sezení',
   },
@@ -174,7 +174,7 @@ export const siteContent = {
   },
   hero: {
     title: 'Masážní salon v Hodoníně',
-    lead: 'Dotek, který uleví a obnoví.',
+    lead: 'Dotek, který uleví a obnoví',
     cta: 'Vybrat termín',
     secondaryCta: 'Služby a ceny',
     towelAlt: 'Srolovaný oranžový ručník',
@@ -184,7 +184,7 @@ export const siteContent = {
   services: {
     heading: 'Jak Vám mohu pomoci?',
     selectCta: 'Vybrat termín',
-    question: 'Ráda zodpovím všechny Vaše dotazy.',
+    question: 'Ráda zodpovím všechny Vaše dotazy',
     groups: [
       { id: 'therapy', title: 'Terapeutické ošetření' },
       { id: 'relax', title: 'Relaxace a regenerace' },
@@ -193,19 +193,21 @@ export const siteContent = {
     items: servicesItems,
   },
   studio: {
-    heading: 'Autentické zázemí, kde si odpočinete.',
+    heading: 'Autentické zázemí, kde si odpočinete',
     lightboxLabel: 'Fotografie ze studia',
     enlarge: 'Zvětšit fotografii',
     close: 'Zavřít',
     previous: 'Předchozí fotografie',
+    previousShort: 'Předchozí',
     next: 'Další fotografie',
+    nextShort: 'Další',
     loading: 'Načítání fotografie',
-    failed: 'Fotografii se nepodařilo načíst.',
+    failed: 'Fotografii se nepodařilo načíst',
     images: [
       {
         id: 'table',
         alt: 'Masážní lehátko s ručníky ve studiu, na zdi certifikáty a obraz anděla',
-        caption: 'Tělo si lehne.',
+        caption: 'Tělo si lehne',
       },
       { id: 'chair', alt: 'Masážní křeslo a lehátko s růžovým ručníkem', caption: 'Šíje povolí.' },
       { id: 'oils', alt: 'Masážní oleje na poličce: levandulový a kokosový', caption: 'A duše pookřeje.' },
@@ -213,9 +215,9 @@ export const siteContent = {
   },
   calendar: {
     heading: 'Volné termíny',
-    intro: 'Termíny jsou flexibilní a ráda je přizpůsobím Vašim možnostem.',
-    demoNotice: 'Ukázková data pro náhled. Termíny jsou vymyšlené a rezervace se nikam neodesílá.',
-    demoDone: 'Ukázková rezervace uložena jen v tomto okně. Nic se neodeslalo.',
+    intro: 'Termíny jsou flexibilní a ráda je přizpůsobím Vašim možnostem',
+    demoNotice: 'Ukázková data pro náhled. Termíny jsou vymyšlené a rezervace se nikam neodesílá',
+    demoDone: 'Ukázková rezervace uložena jen v tomto okně. Nic se neodeslalo',
     demoCta: 'Vyzkoušet rezervaci',
     serviceStep: '1. Služba',
     dayStep: '2. Den a čas',
@@ -224,13 +226,13 @@ export const siteContent = {
     previousDays: 'Dřívější dny',
     nextDays: 'Další dny',
     slotBusy: 'obsazeno',
-    promptAll: 'Vyberte službu, den a čas.',
-    promptTime: 'Zbývá vybrat den a čas.',
-    serviceLater: 'Službu domluvíme přes WhatsApp.',
-    unavailableMessage: 'Kalendář není aktuálně dostupný.',
-    unavailableHelp: 'Pro rezervaci mě, prosím, kontaktujte přímo.',
+    promptAll: 'Vyberte službu, den a čas',
+    promptTime: 'Zbývá vybrat den a čas',
+    serviceLater: 'Službu domluvíme přes WhatsApp',
+    unavailableMessage: 'Kalendář není aktuálně dostupný',
+    unavailableHelp: 'Pro rezervaci mě, prosím, kontaktujte přímo',
     dayNames: ['Pondělí', 'Úterý', 'Středa', 'Čtvrtek', 'Pátek', 'Sobota', 'Neděle'],
-    whatsappDefaultTemplate: 'Dobrý den, chtěl(a) bych si rezervovat masáž na {date} v čase {time}.',
+    whatsappDefaultTemplate: 'Dobrý den, chtěl(a) bych si rezervovat masáž na {date} v čase {time}',
     whatsappServiceTemplate: 'Dobrý den, mám zájem o: {service}\n\nRezervace na {date} v {time}',
     whatsappNoCalendar:
       'Dobrý den, chtěl(a) bych se informovat o masáži.\n\nMoje jméno: [Vyplňte prosím]\nTelefon: [Vyplňte prosím]',
@@ -238,17 +240,17 @@ export const siteContent = {
       'Dobrý den, mám zájem o: {service}\n\nMoje jméno: [Vyplňte prosím]\nTelefon: [Vyplňte prosím]',
     whatsappCta: 'Rezervovat přes WhatsApp',
     goodToKnow: [
-      'Termín lze zrušit či změnit nejpozději 24 hodin předem.',
-      'Pokud se neomluvíte včas, budu Vám termín účtovat při další návštěvě.',
-      'Přijďte, prosím, včas – zpoždění se odečítá z času masáže.',
+      'Termín lze zrušit či změnit nejpozději 24 hodin předem',
+      'Pokud se neomluvíte včas, budu Vám termín účtovat při další návštěvě',
+      'Přijďte, prosím, včas – zpoždění se odečítá z času masáže',
     ],
   },
   about: {
-    heading: 'Ke každému přistupuji jako k jedinečné bytosti.',
+    heading: 'Ke každému přistupuji jako k jedinečné bytosti',
     role: 'terapeutka a masérka',
     // Bound by hand: the number stays with its noun.
-    experience: 'Více než 16\u00a0let zkušeností a\u00a01\u00a0500\u00a0spokojených\u00a0klientů.',
-    text: 'Ráda bych, abyste se mnou zapomněli na každodenní starosti a užili si chvíli určenou jen a jen Vám.',
+    experience: 'Více než 16\u00a0let zkušeností a\u00a01\u00a0500\u00a0spokojených\u00a0klientů',
+    text: 'Ráda bych, abyste se mnou zapomněli na každodenní starosti a užili si chvíli určenou jen a jen Vám',
     portraitAlt: `${PRACTITIONER.name} s rukama na dece masážního lehátka`,
     credentialsHeading: 'Vzdělání a praxe',
     education: {
@@ -272,16 +274,16 @@ export const siteContent = {
   vouchers: {
     heading: 'Dárkové poukazy',
     description:
-      'Darujte svým blízkým chvíle plné relaxace a pohody. Hodnotu poukazu si zvolíte sami a využít jej lze na všechny služby.',
+      'Darujte svým blízkým chvíle plné relaxace a pohody. Hodnotu poukazu si zvolíte sami a využít jej lze na všechny služby',
     cta: 'Objednat dárkový poukaz',
-    whatsappMessage: 'Dobrý den, mám zájem o dárkový poukaz.',
+    whatsappMessage: 'Dobrý den, mám zájem o dárkový poukaz',
     imageAlt: 'Tištěný dárkový poukaz salonu',
   },
   contact: {
-    heading: 'Těším se na Vaši návštěvu.',
+    heading: 'Těším se na Vaši návštěvu',
     contactHeading: 'Kontakt',
     whatsappCta: 'Napsat na WhatsApp',
-    whatsappMessage: 'Dobrý den, chtěl(a) bych se informovat o masáži.',
+    whatsappMessage: 'Dobrý den, chtěl(a) bych se informovat o masáži',
     openingHoursHeading: 'Otevírací doba',
     openingHours: [
       { day: 'Po–Pá', hours: '15:00–21:00' },
@@ -290,7 +292,7 @@ export const siteContent = {
     ],
     openInMaps: 'Otevřít v mapách',
     showMap: 'Zobrazit mapu',
-    mapNote: 'Mapu načte Google až po kliknutí.',
+    mapNote: 'Mapu načte Google až po kliknutí',
     mapTitle: 'Mapa: Pohlazení po těle a duši, Hodonín',
     doorAlt: 'Vstup do studia: dveře, věšák a přezůvky',
   },
@@ -298,7 +300,7 @@ export const siteContent = {
     cityLabel: 'Hodonín',
     icoLabel: 'IČO',
     ico: BUSINESS.ico,
-    analyticsDisclosure: 'Anonymní statistiky návštěvnosti, bez cookies.',
+    analyticsDisclosure: 'Anonymní statistiky návštěvnosti, bez cookies',
     facebook: 'Facebook',
     instagram: 'Instagram',
   },

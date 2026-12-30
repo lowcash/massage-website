@@ -60,7 +60,8 @@ test.describe('Hero (redesign)', () => {
       expect(arrow.right).toBeLessThanOrEqual(viewport.width)
       expect(arrow.bottom).toBeLessThanOrEqual(viewport.height)
       for (const print of prints) {
-        const overlaps = print.left < arrow.right && print.right > arrow.left && print.top < arrow.bottom && print.bottom > arrow.top
+        const overlaps =
+          print.left < arrow.right && print.right > arrow.left && print.top < arrow.bottom && print.bottom > arrow.top
         expect(overlaps).toBe(false)
       }
     })

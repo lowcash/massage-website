@@ -384,6 +384,8 @@ section[id]:focus {
   /* The back-to-top button stands as far from the edge as the menu button. */
   .totop {
     --totop-gap: var(--gut);
+    /* one column with the menu button: the same width, so the arrow stands under the word */
+    width: 88px;
   }
 
   .menu-toggle {
@@ -1283,15 +1285,26 @@ html:has(.lb[open]) .totop {
   outline-color: #fff;
 }
 
-/* A word, not a cross: the same "zavřít" as on the menu button. */
+/* Words, not signs: "zavřít" as on the menu button, and the two ways through the photographs like it. */
+.lb .prev,
+.lb .next,
 .lb .close {
-  position: absolute;
-  top: calc(-1 * (var(--gap-control) + var(--btn)));
-  right: 0;
   width: auto;
   min-width: 88px;
   padding: 0 16px;
   font-weight: 540;
+}
+
+/* one width, so the counter between them stays in the middle of the photograph */
+.lb .prev,
+.lb .next {
+  width: 112px;
+}
+
+.lb .close {
+  position: absolute;
+  top: calc(-1 * (var(--gap-control) + var(--btn)));
+  right: 0;
 }
 
 .lb .prev::before {
@@ -1313,7 +1326,7 @@ html:has(.lb[open]) .totop {
   .lb {
     --lb-shift: 0px;
     --lb-side: max(16px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
-    --room-w: calc(100vw - 2 * (var(--lb-side) + var(--btn) + 12px));
+    --room-w: calc(100vw - 2 * (var(--lb-side) + 112px + 12px));
     --room-h: calc(100dvh - 2 * (var(--gap-photo) + var(--cap-h) + var(--lb-edge)));
   }
 

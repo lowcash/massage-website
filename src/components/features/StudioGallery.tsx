@@ -12,7 +12,6 @@ import { applyCzechNbsp, cn } from '@/lib/utils'
 import chairImage from '@/src/assets/studio-chair.webp'
 import oilsImage from '@/src/assets/studio-oils.webp'
 import tableImage from '@/src/assets/studio-table.webp'
-import { Chevron } from '@/src/components/shared/Chevron'
 import { Print } from '@/src/components/shared/Print'
 
 const copy = siteContent.studio
@@ -255,13 +254,13 @@ export default function StudioGallery() {
         {/* It hangs on the fixed frame, so it never moves. */}
         <div className='lb-bar'>
           <button type='button' className='prev' aria-label={copy.previous} onClick={() => step(-1)}>
-            <Chevron direction='left' />
+            {copy.previousShort}
           </button>
           <span className='lb-count' aria-live='polite'>
             {photo ? `${(current ?? 0) + 1} / ${photos.length}` : null}
           </span>
           <button type='button' className='next' aria-label={copy.next} onClick={() => step(1)}>
-            <Chevron direction='right' />
+            {copy.nextShort}
           </button>
         </div>
       </dialog>

@@ -293,7 +293,7 @@ for (const [label, viewport] of [
 
       await triggers(page).first().click()
       const dialog = dialogOf(page)
-      await expect(dialog.getByRole('status')).toHaveText('Fotografii se nepodařilo načíst.')
+      await expect(dialog.getByRole('status')).toHaveText('Fotografii se nepodařilo načíst')
       for (const box of await controlBoxes(page)) {
         expect(box!.x).toBeGreaterThanOrEqual(0)
         expect(box!.x + box!.width).toBeLessThanOrEqual(viewport.width)
