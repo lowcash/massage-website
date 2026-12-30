@@ -499,6 +499,17 @@ html:has(.lb[open]) .totop {
   }
 }
 
+/* A phone on its side: the button 16px from both edges, beside the last footer links. */
+@media (max-height: 500px) {
+  .totop.totop {
+    --totop-gap: 16px;
+  }
+
+  footer.in {
+    padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 /* ---------- first screen ---------- */
 .stage {
   display: grid;
@@ -560,7 +571,7 @@ html:has(.lb[open]) .totop {
   flex-direction: column;
   justify-self: end;
   width: 100%;
-  max-width: min(660px, (100svh - 220px) * 0.99);
+  max-width: min(660px, (100svh - 240px) * 0.99);
 }
 
 .collage .print {
@@ -602,7 +613,7 @@ html:has(.lb[open]) .totop {
   }
 }
 
-/* Scroll cue: centred under the first screen when there is room, otherwise in the left margin. */
+/* Scroll cue: centred under the first screen. */
 .cue {
   position: fixed;
   left: 50%;
@@ -625,30 +636,13 @@ html:has(.lb[open]) .totop {
   color: var(--magenta);
 }
 
+/* No room under the first screen: the next content is in sight there, and the arrow never moves aside. */
 .cue.side {
-  left: 0;
-  width: var(--gut);
-  translate: none;
+  visibility: hidden;
 }
 
-/* A phone on its side: where it gets noticed. In the free middle beside the photographs, else in the right margin. */
-@media (max-height: 500px) {
-  .cue.side {
-    right: max(14px, env(safe-area-inset-right, 0px));
-    left: auto;
-    width: 18px;
-  }
-}
-
-@media (max-height: 500px) and (min-width: 761px) {
-  .cue.side {
-    right: auto;
-    left: 50%;
-    translate: -50% 0;
-  }
-}
-
-.cue.side span {
+/* The arrow alone at every size; the words stay for screen readers. */
+.cue span {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -710,20 +704,12 @@ html:has(.lb[open]) .totop {
   .collage .print {
     width: calc(72% + 2 * var(--m));
   }
-
-  .cue span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
 }
 
 /* Phones: the hero fits the first screen and leaves room for the scroll cue. */
 @media (max-width: 760px) and (min-height: 761px) {
   .collage {
-    max-width: min(460px, (100svh - 465px) * 0.94);
+    max-width: min(460px, (100svh - 505px) * 0.94);
     padding-bottom: 0;
   }
 }
