@@ -386,13 +386,6 @@ section[id]:focus {
     --totop-gap: var(--gut);
   }
 
-  /* a phone on its side: on the menu button's axis (half of its 88px less half of the 44px square) */
-  @media (max-height: 500px) {
-    .totop {
-      margin-right: 22px;
-    }
-  }
-
   .menu-toggle {
     display: inline-flex;
     align-items: center;
