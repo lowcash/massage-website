@@ -294,7 +294,6 @@ export const siteContent = {
     showMap: 'Zobrazit mapu',
     mapNote: 'Mapu načte Google až po kliknutí',
     mapTitle: 'Mapa: Pohlazení po těle a duši, Hodonín',
-    doorAlt: 'Vstup do studia: dveře, věšák a přezůvky',
   },
   footer: {
     cityLabel: 'Hodonín',

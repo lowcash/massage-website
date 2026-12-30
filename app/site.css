@@ -2089,33 +2089,20 @@ span.time::after {
   min-width: 4.2em;
 }
 
-/* The door and the address are one block. */
+/* The address and the map across the whole width. */
 .visit {
   display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-  gap: 6px;
+  grid-template-columns: minmax(0, 1fr);
   margin-top: clamp(32px, 3.6vw, 52px);
-}
-
-.door {
-  grid-column: 1;
-  grid-row: 1;
-  height: clamp(320px, 30vw, 420px);
-}
-
-.door img {
-  height: 100%;
-  object-position: 50% 68%;
 }
 
 .map {
   position: relative;
   display: grid;
-  grid-column: 2;
-  grid-row: 1;
   gap: 4px;
   place-content: center;
-  justify-items: start;
+  justify-items: center;
+  text-align: center;
   height: clamp(320px, 30vw, 420px);
   padding: 20px clamp(24px, 4vw, 56px);
   overflow: hidden;
@@ -2200,27 +2187,10 @@ span.time::after {
     margin-top: 26px;
   }
 
-  .visit {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .door {
-    height: auto;
-  }
-
-  .door img {
-    height: auto;
-    aspect-ratio: 4 / 3;
-  }
-
   .map {
-    grid-column: 1;
-    grid-row: 2;
-    justify-items: center;
     height: auto;
     min-height: 270px;
     padding-block: 28px;
-    text-align: center;
   }
 }
 

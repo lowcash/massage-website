@@ -1,11 +1,7 @@
-import Image from 'next/image'
-
 import { siteContent, whatsappUrl } from '@/lib/content'
 import { applyCzechNbsp, bindTail } from '@/lib/typography'
 
-import doorImage from '@/src/assets/studio-door.webp'
 import StudioMap from '@/src/components/features/StudioMap'
-import { Print } from '@/src/components/shared/Print'
 
 const { brand, contact } = siteContent
 const EXTERNAL = { target: '_blank', rel: 'noopener noreferrer' }
@@ -53,9 +49,6 @@ export default function Contact() {
 
         <div className='visit'>
           <StudioMap />
-          <Print cut='door' mid className='door' data-reveal>
-            <Image src={doorImage} alt={contact.doorAlt} sizes='(min-width: 761px) 34vw, 92vw' />
-          </Print>
         </div>
       </div>
     </section>
