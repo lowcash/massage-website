@@ -26,7 +26,7 @@ export default function ScrollCue() {
         ),
       )
       cue.classList.remove('side')
-      cue.classList.toggle('side', window.innerHeight - lowest < cue.offsetHeight + 14)
+      cue.classList.toggle('side', window.innerHeight - lowest < cue.offsetHeight + 32)
     }
 
     place()
