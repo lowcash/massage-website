@@ -20,7 +20,8 @@ export default function About() {
         <div className='say'>
           <h2 id='about-heading'>{applyCzechNbsp(about.heading)}</h2>
           <p className='who'>
-            <b>{applyCzechNbsp(brand.therapistName)}</b>, {applyCzechNbsp(about.role)}
+            <b>{applyCzechNbsp(brand.therapistName)}</b>
+            <span className='role'>{applyCzechNbsp(about.role)}</span>
             <span>{about.experience}</span>
           </p>
           <p className='aside'>{applyCzechNbsp(about.text)}</p>

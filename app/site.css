@@ -702,21 +702,14 @@ html:has(.lb[open]) .totop {
     max-width: 460px;
     padding-bottom: 12px;
   }
-
-  .collage .print {
-    width: calc(72% + 2 * var(--m));
-  }
 }
 
-/* Phones: the hero fits the first screen and leaves room for the scroll cue. */
-@media (max-width: 760px) and (min-height: 761px) {
-  .collage {
-    max-width: min(460px, (100svh - 505px) * 0.94);
-    padding-bottom: 0;
-  }
-}
-
-@media (max-width: 760px) and (max-height: 760px) {
+/*
+ * Phones: the two photographs stand side by side at every height. No height query here: a mobile toolbar that collapses
+ * on scroll changes the viewport height, and a height breakpoint would flip the layout to a stack mid-scroll. The size
+ * comes from svh, which does not move with the toolbar.
+ */
+@media (max-width: 760px) {
   .collage {
     flex-direction: row;
     align-items: flex-start;
@@ -1915,6 +1908,7 @@ span.time::after {
 }
 
 .who b {
+  display: block;
   font-weight: 600;
 }
 
@@ -1922,6 +1916,11 @@ span.time::after {
   display: block;
   margin-top: 4px;
   color: var(--soft);
+}
+
+/* The role sits right under the name, so the two read as one. */
+.who .role {
+  margin-top: 0;
 }
 
 .portrait {
