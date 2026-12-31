@@ -1910,6 +1910,7 @@ span.time::after {
 .who b {
   display: block;
   font-weight: 600;
+  line-height: 1.2;
 }
 
 .who span {
@@ -1918,9 +1919,11 @@ span.time::after {
   color: var(--soft);
 }
 
-/* The role sits right under the name, so the two read as one. */
+/* The role sits right under the name, so the two read as one: tight leading on both lines, smaller and muted role. */
 .who .role {
   margin-top: 0;
+  font-size: 1rem;
+  line-height: 1.2;
 }
 
 .portrait {
