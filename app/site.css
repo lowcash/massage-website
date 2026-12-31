@@ -1915,15 +1915,19 @@ span.time::after {
 
 .who span {
   display: block;
-  margin-top: 4px;
   color: var(--soft);
 }
 
 /* The role sits right under the name, so the two read as one: tight leading on both lines, smaller and muted role. */
 .who .role {
-  margin-top: 0;
+  margin-top: 3px;
   font-size: 1rem;
   line-height: 1.2;
+}
+
+/* The experience line is a separate fact, so it gets a clear gap after the name+role block. */
+.who > span:not(.role) {
+  margin-top: 9px;
 }
 
 .portrait {
