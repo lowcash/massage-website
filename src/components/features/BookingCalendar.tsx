@@ -52,7 +52,7 @@ export default function BookingCalendar({ data, generatedAt, demo = false }: Boo
   const pick = isOffered ? chosen : null
 
   const service = siteContent.services.items.find((item) => item.name === selectedService) ?? null
-  const serviceMeta = service ? [service.price, service.duration].filter(Boolean).map(applyCzechNbsp).join(', ') : ''
+  const serviceMeta = service ? [service.price, service.duration].filter(Boolean).map(applyCzechNbsp).join(' · ') : ''
 
   const pickSlot = (slot: SlotPick) => {
     setChosen(slot)
