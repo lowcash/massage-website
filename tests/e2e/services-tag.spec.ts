@@ -1,6 +1,6 @@
 /**
- * Service price tag: the price and duration sit in a blush tag right after the massage title, inside the heading,
- * so the reading order is title, price, duration and the tag wraps under long titles.
+ * Service price: the price and duration sit as quiet text right after the massage title, inside the heading,
+ * so the reading order is title, price, duration and they wrap under long titles.
  */
 import { expect, test } from '@playwright/test'
 

@@ -13,6 +13,8 @@ const { groups, items } = siteContent.services
 /** Flat list in display order; the index is what the keyboard moves through. */
 const options = groups.flatMap((group) => items.filter((item) => item.category === group.id))
 
+const meta = (option: (typeof options)[number]) =>
+  [option.price, option.duration].filter(Boolean).map(applyCzechNbsp).join(' · ')
 const optionId = (index: number) => `service-option-${index}`
 const TYPEAHEAD_MS = 600
 const LIST_MIN = 180
@@ -171,7 +173,7 @@ export default function ServicePicker({ labelId }: { labelId: string }) {
                     onPointerMove={() => setActive(index)}
                   >
                     <span>{applyCzechNbsp(option.name)}</span>
-                    <small>{applyCzechNbsp(option.price)}</small>
+                    <small>{meta(option)}</small>
                   </div>
                 ) : null,
               )}
