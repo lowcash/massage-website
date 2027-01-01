@@ -19,11 +19,13 @@ export default function Services() {
                 .filter((item) => item.category === group.id)
                 .map((service) => (
                   <li key={service.id} id={service.id} className='svc' data-reveal>
-                    <h4>{bindTail(applyCzechNbsp(service.name))}</h4>
-                    <p className='cost'>
-                      <b>{applyCzechNbsp(service.price)}</b>
-                      {service.duration ? <span>{applyCzechNbsp(service.duration)}</span> : null}
-                    </p>
+                    <h4>
+                      {bindTail(applyCzechNbsp(service.name))}
+                      <span className='cost'>
+                        <b>{applyCzechNbsp(service.price)}</b>
+                        {service.duration ? <span>{applyCzechNbsp(service.duration)}</span> : null}
+                      </span>
+                    </h4>
                     <p className='desc'>{applyCzechNbsp(service.description)}</p>
                     <SectionAnchor
                       sectionId='booking'
