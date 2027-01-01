@@ -1497,16 +1497,15 @@ html:has(.lb[open]) .totop {
   gap: 14px;
   width: 100%;
   min-width: 0;
-  height: 52px;
+  min-height: 52px;
   padding: 0 17px 0 16px;
   text-align: left;
 }
 
+/* A long service name wraps onto more lines; the button grows and the chevron stays centred. */
 .combo span {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;
 }
 
 .combo svg {
@@ -1878,6 +1877,11 @@ span.time::after {
 
   .pick-box {
     flex-basis: 100%;
+  }
+
+  /* Under the full-width button the price and duration start where its text starts. */
+  .pick .meta {
+    padding-inline-start: 16px;
   }
 
   .day {
