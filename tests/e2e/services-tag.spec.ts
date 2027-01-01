@@ -44,7 +44,9 @@ test.describe('Service price tag', () => {
     await page.setViewportSize({ width: 360, height: 800 })
     await page.evaluate(() => document.getElementById('services')?.scrollIntoView({ behavior: 'instant' }))
 
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    )
     expect(overflow).toBeLessThanOrEqual(0)
 
     const tagBoxes = await page.locator('#services li.svc > h4 > .cost').evaluateAll((nodes) =>
