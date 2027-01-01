@@ -54,7 +54,7 @@ export async function chooseFirstService(page: Page) {
   await link.scrollIntoViewIfNeeded()
   await waitForScrollToRest(page)
 
-  const name = plain(await card.locator('h4').textContent())
+  const name = plain(await card.locator('h4').evaluate((h) => h.firstChild?.textContent ?? ''))
   await link.click()
   await expect(servicePicker(page)).toHaveText(name)
   return name
