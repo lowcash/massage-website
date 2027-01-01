@@ -1,6 +1,6 @@
 /**
- * Service price: the price and duration sit as quiet text right after the massage title, inside the heading,
- * so the reading order is title, price, duration and they wrap under long titles.
+ * Service price: the price and duration sit as quiet text under the massage title, inside the heading,
+ * so the reading order is title, price, duration and they always start on the same edge.
  */
 import { expect, test } from '@playwright/test'
 

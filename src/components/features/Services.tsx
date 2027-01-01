@@ -21,7 +21,6 @@ export default function Services() {
                   <li key={service.id} id={service.id} className='svc' data-reveal>
                     <h4>
                       {bindTail(applyCzechNbsp(service.name))}
-                      {' '}
                       <span className='cost'>
                         <b>{applyCzechNbsp(service.price)}</b>
                         {service.duration ? <span>{applyCzechNbsp(service.duration)}</span> : null}

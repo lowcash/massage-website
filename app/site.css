@@ -869,9 +869,10 @@ html:has(.lb[open]) .totop {
   text-wrap: balance;
 }
 
-/* Price and duration after the title, quiet plain text; as a whole they wrap under long titles. */
+/* Price and duration on their own line under every title, quiet plain text. */
 .cost {
-  display: inline-block;
+  display: block;
+  margin-top: 4px;
   color: var(--soft);
   font-size: 0.875rem;
   font-weight: 400;
