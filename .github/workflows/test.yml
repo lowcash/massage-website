@@ -9,8 +9,16 @@ on:
 permissions:
   contents: read
 
+env:
+  E2E_ADMIN_USER: admin
+  E2E_ADMIN_PASSWORD: ci-admin-password-not-for-prod
+  AUTH_USERNAME: admin
+  AUTH_PASSWORD: ci-admin-password-not-for-prod
+  JWT_SECRET: ci-jwt-secret-at-least-32-characters-long
+  REDIS_URL: redis://127.0.0.1:6379
+
 jobs:
-  test:
+  checks:
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
@@ -38,9 +46,6 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Install Playwright browsers
-        run: pnpm exec playwright install --with-deps chromium webkit
-
       - name: Check formatting
         run: pnpm run format:check
 
@@ -61,34 +66,67 @@ jobs:
           JWT_SECRET: ci-jwt-secret-at-least-32-characters-long
           REDIS_URL: redis://127.0.0.1:6379
 
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [desktop-chrome, mobile-chrome, mobile-safari, demo-chrome]
+
+    services:
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: pnpm/action-setup@v5
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright browser (chromium)
+        if: matrix.project != 'mobile-safari'
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Install Playwright browser (webkit)
+        if: matrix.project == 'mobile-safari'
+        run: pnpm exec playwright install --with-deps webkit
+
+      - name: Install Playwright browsers for the axe baseline
+        if: matrix.project == 'desktop-chrome'
+        run: pnpm exec playwright install --with-deps chromium webkit
+
       - name: Run E2E tests
-        run: pnpm run test:e2e --project=desktop-chrome --project=mobile-chrome --project=mobile-safari --project=demo-chrome
+        run: pnpm run test:e2e --project=${{ matrix.project }}
         env:
           E2E_ADMIN: '1'
           E2E_REDIS_URL: redis://127.0.0.1:6379
-          E2E_ADMIN_USER: admin
-          E2E_ADMIN_PASSWORD: ci-admin-password-not-for-prod
-          AUTH_USERNAME: admin
-          AUTH_PASSWORD: ci-admin-password-not-for-prod
-          JWT_SECRET: ci-jwt-secret-at-least-32-characters-long
-          REDIS_URL: redis://127.0.0.1:6379
 
       - name: Axe baseline
+        if: matrix.project == 'desktop-chrome'
         run: pnpm run test:e2e:baseline
         env:
           # the same Redis service: without it the config starts redis-server, which the runner does not have
           E2E_REDIS_URL: redis://127.0.0.1:6379
-          E2E_ADMIN_USER: admin
-          E2E_ADMIN_PASSWORD: ci-admin-password-not-for-prod
-          AUTH_USERNAME: admin
-          AUTH_PASSWORD: ci-admin-password-not-for-prod
-          JWT_SECRET: ci-jwt-secret-at-least-32-characters-long
-          REDIS_URL: redis://127.0.0.1:6379
 
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: ci-artifacts
+          name: ci-artifacts-${{ matrix.project }}
           path: |
             playwright-report/
             test-results/
