@@ -39,6 +39,7 @@ export default function Hero() {
           <Print cut='towel' className='towel' data-parallax='20' data-rate='-0.05'>
             <Image
               src={towelImage}
+              placeholder='blur'
               alt={hero.towelAlt}
               sizes={PHOTO_SIZES}
               quality={80}
@@ -47,7 +48,14 @@ export default function Hero() {
             />
           </Print>
           <Print cut='candle' className='candle' data-parallax='17' data-rate='-0.043'>
-            <Image src={candleImage} alt={hero.candleAlt} sizes={PHOTO_SIZES} quality={80} priority />
+            <Image
+              src={candleImage}
+              placeholder='blur'
+              alt={hero.candleAlt}
+              sizes={PHOTO_SIZES}
+              quality={80}
+              priority
+            />
           </Print>
         </div>
       </div>

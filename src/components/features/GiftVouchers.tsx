@@ -22,9 +22,9 @@ export default function GiftVouchers() {
 
         {/* One card three times: only the top one is announced. */}
         <div className='fan' data-fan>
-          <Image src={voucherImage} alt='' sizes={PHOTO_SIZES} />
-          <Image src={voucherImage} alt='' sizes={PHOTO_SIZES} />
-          <Image src={voucherImage} alt={copy.imageAlt} sizes={PHOTO_SIZES} />
+          <Image src={voucherImage} placeholder='blur' alt='' sizes={PHOTO_SIZES} />
+          <Image src={voucherImage} placeholder='blur' alt='' sizes={PHOTO_SIZES} />
+          <Image src={voucherImage} placeholder='blur' alt={copy.imageAlt} sizes={PHOTO_SIZES} />
         </div>
       </div>
     </section>

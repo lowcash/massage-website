@@ -170,7 +170,7 @@ export default function StudioGallery() {
             onClick={(event) => open(index, event.currentTarget)}
           >
             <Print cut={item.cut} mid>
-              <Image src={item.src} alt={item.alt} sizes={item.sizes} />
+              <Image src={item.src} alt={item.alt} sizes={item.sizes} placeholder='blur' />
             </Print>
             <span className='cap' id={`studio-caption-${item.id}`}>
               {applyCzechNbsp(item.caption)}

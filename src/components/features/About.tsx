@@ -29,7 +29,7 @@ export default function About() {
 
         {/* The candle cut suits this portrait as well; the two never meet on one screen. */}
         <Print cut='candle' className='portrait' data-reveal>
-          <Image src={portraitImage} alt={about.portraitAlt} sizes='460px' />
+          <Image src={portraitImage} placeholder='blur' alt={about.portraitAlt} sizes='460px' />
         </Print>
 
         <div className='creds grid-12'>
